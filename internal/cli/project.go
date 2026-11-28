@@ -145,6 +145,11 @@ func projectApplyCommand(o *options) *cobra.Command {
 					"--allow-build-hooks requires --resolve-dependencies",
 				)
 			}
+			if err := c.ProjectInSource(
+				runAgain(cmd, c, cmd.Flags().Args(), "local-build"),
+			); err != nil {
+				return result, err
+			}
 			proposal, err := project.Plan(cmd.Context(), c, options)
 			if proposal != nil {
 				result.PlanDigest = proposal.Plan.Digest()

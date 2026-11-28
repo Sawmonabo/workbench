@@ -499,6 +499,26 @@ func overlaps(path, other, noun string) string {
 	return " overlaps " + noun + display.Path(other)
 }
 
+// ProjectInSource refuses a project scope whose root is or lies in the
+// source a checkout applies (--local-build), with fix, the caller's line
+// that runs the same command with the active release's source. A target in
+// the source is refused where it is planned (see [Context.ownFilesRefusal]),
+// but that refusal's fix, moving the source aside, would move the project
+// with it.
+func (c Context) ProjectInSource(fix Part) error {
+	source := c.Native.Source
+	if c.Scope.Kind != "project" || source == "" || !Within(source, c.Scope.Root) {
+		return nil
+	}
+	return Fail(
+		ExitInvalid,
+		"scope",
+		display.Path(c.Scope.Root)+overlaps(c.Scope.Root, source, "the source "),
+		Cause("Workbench does not write the source it applies"),
+		fix,
+	)
+}
+
 // ownFilesRefusal refuses the target path when it overlaps what Workbench
 // keeps for itself: its source, its config, data, state and cache folders,
 // and its entry point, also under another name. Either fix moves the
@@ -506,7 +526,11 @@ func overlaps(path, other, noun string) string {
 // the source, to its name in the folder that holds the target; one that is
 // the source or lies in it, to a name beside it. A shell's working folder
 // moves with it, so the same command typed again there finds the target
-// apart from the source.
+// apart from the source. A project's files reach this as a machine's
+// targets do, through [ReadImage], so a project apply writes nothing in the
+// source either; one without --local-build has no source here, and the
+// active release's source lies in the data folder, which the runtime
+// folders below cover.
 func (c Context) ownFilesRefusal(path string) error {
 	if source := c.Native.Source; source != "" && (Within(source, path) || Within(path, source)) {
 		fix := moveFix(source, filepath.Join(filepath.Dir(path), filepath.Base(source)))
