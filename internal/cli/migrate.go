@@ -286,7 +286,7 @@ func migrateShown(
 			operation.ExitConflict,
 			"migrate",
 			"A migration needs you",
-			operation.FixText("deal with each file the warnings name as they say"),
+			operation.Cause("each warning above says what it leaves and how to clear it"),
 		)
 	}
 	result.Results = append(result.Results, component)

@@ -122,8 +122,10 @@ func findWorkTokens(l Locations) tokensFound {
 	}
 	byHand := operation.Explain(
 		folder,
-		operation.FixText("copy "+named+" from machine.toml into work.env by hand"),
-		operation.FixText("then delete "+them+" from machine.toml"),
+		// By hand: a command that copies a token would show it on the
+		// screen and in the shell's history.
+		operation.FixText("copy "+named+" from machine.toml into work.env by hand, "+
+			"then delete "+them+" from machine.toml"),
 	)
 	values, bad := envfile.WorkValues(data)
 	if bad != "" {
