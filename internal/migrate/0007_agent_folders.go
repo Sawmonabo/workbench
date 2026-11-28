@@ -114,6 +114,8 @@ var AgentFolders = Migration{
 					display.PathFrom(l.Home, s.old)+" didn't move",
 					operation.Line{Label: "next run", Text: "the next apply tries again"},
 				))
+			case s.standing == refused && saidBy(errs, s.err):
+				// The move that met this refusal already says it.
 			case s.standing != movable:
 				action, lines := s.said(l.Home)
 				if t := (operation.Body{Lines: lines}).Sentence(action); t != "" {
@@ -124,6 +126,19 @@ var AgentFolders = Migration{
 		return left, errors.Join(errs...)
 	},
 	Leaves: func(left []string) string { return strings.Join(left, "; ") },
+}
+
+// saidBy reports whether one of errs is the refusal err: the same headline.
+func saidBy(errs []error, err error) bool {
+	headline, _ := operation.Explained(err)
+	for _, said := range errs {
+		for _, part := range Parts(said) {
+			if h, _ := operation.Explained(part); h == headline {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // AgentFoldersLeft is doctor's line for 0007: the old folders that stay, each
