@@ -15,6 +15,7 @@ import (
 
 	"github.com/Sawmonabo/workbench/internal/display"
 	"github.com/Sawmonabo/workbench/internal/platform"
+	"golang.org/x/sys/unix"
 )
 
 // RecoverySelector picks one checkpoint by ID, or by the release it restores.
@@ -94,20 +95,22 @@ func (cp *Checkpoint) preflight(reverse bool) (map[int]string, error) {
 	c := cp.mutation.context
 	cp.regroup, cp.found = map[int]Image{}, map[int]Image{}
 	var edited []int
+	// The first image the restore writes whose group it could not give: said
+	// once no target is edited, since an edited folder's fix lines give its
+	// group back too.
+	var ungiven error
 	current := make([]Image, len(cp.changes))
 	for i, change := range cp.changes {
 		var err error
 		if current[i], err = ReadImage(c, change.Path); err != nil {
 			return nil, err
 		}
-		if cp.restoring {
-			desired := change.After
-			if reverse {
-				desired = change.Before
-			}
-			if err = validateRecordedGroup(c, change.Path, desired); err != nil {
-				return nil, err
-			}
+		desired := change.After
+		if reverse {
+			desired = change.Before
+		}
+		if cp.restoring && ungiven == nil && !sameImage(current[i], desired) {
+			ungiven = validateRecordedGroup(c, change.Path, desired)
 		}
 		_, lacks := lacksOnly(current[i], cp.expectedImage(i))
 		switch {
@@ -121,6 +124,9 @@ func (cp *Checkpoint) preflight(reverse bool) (map[int]string, error) {
 	}
 	if len(edited) > 0 {
 		return nil, cp.editedRefusal(edited, current, reverse)
+	}
+	if ungiven != nil {
+		return nil, ungiven
 	}
 	return heldDirectories(c, cp.changes, reverse)
 }
@@ -272,18 +278,21 @@ func folderFixes(c Context, path string, current, expected Image) []Part {
 		modeChanges = modeChanges || name == platform.AccessACLAttribute
 	}
 	fixes := acls
-	if *current.Group != *expected.Group {
-		// Only a member of a group may give it, so root gives one the user
-		// is not in.
-		chgrp := "chgrp "
-		if member, err := canSetGroup(*expected.Group); err == nil && !member {
-			chgrp = "sudo chgrp "
+	// Only a member of a group may give it, or set the set-group-ID bit on a
+	// folder of it (keepsSetgid), so root does both for one the user is not in.
+	chgrp, chmod := "chgrp ", "chmod "
+	if member, err := canSetGroup(*expected.Group); err == nil && !member {
+		chgrp = "sudo chgrp "
+		if expected.Mode&unix.S_ISGID != 0 {
+			chmod = "sudo chmod "
 		}
+	}
+	if *current.Group != *expected.Group {
 		fixes = append(fixes, FixText(chgrp+groupName(*expected.Group)+" "+shown))
 		modeChanges = true
 	}
 	if modeChanges {
-		fixes = append(fixes, FixText(fmt.Sprintf("chmod %05o %s", expected.Mode, shown)))
+		fixes = append(fixes, FixText(fmt.Sprintf("%s%05o %s", chmod, expected.Mode, shown)))
 	}
 	fixes = append(fixes, others...)
 	if current.Hidden && !expected.Hidden {
