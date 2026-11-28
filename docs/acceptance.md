@@ -2244,6 +2244,35 @@ synthetic answers.
   which, typed, let it list no checkpoints (exit 0); the launch gate, given
   an env file that is not there, printed `Cannot read the env file: ~/work.env
   does not exist; fix: workbench apply` (exit 1).
+- On November 28, 2026, with builds of commit 2678dbf5 by Go 1.27.4 and Go
+  1.26.8, whose screens were identical, on macOS 27.2 in a disposable home
+  with every apply given `--destination`, and in Ubuntu 24.04 and AlmaLinux
+  10 containers with no network: 52 target cases on macOS and 39 on each
+  distribution ended as expected; the own-folder matrix matched a healthy
+  home in 288 of 288 rows on each system; no capture held a token, an
+  attribute's value or an ACL entry. An apply that was stopped and run
+  again, then a file it wrote edited in place: the revert was refused for
+  the edit (exit 4), reverted once its `mv -n` line was typed (exit 0), and
+  the destination planned again (exit 0). A folder given another group after
+  an apply stopped the revert (exit 4) with `sudo chgrp` and `sudo chmod
+  02700` lines for a group the user is not in, which, run as root on both
+  distributions, let the revert finish (exit 0). A file the revert had to
+  write with such a group, in a folder that no longer gave it, stopped it
+  (exit 3, `~/dest/.bashrc needs group daemon`) with `sudo chgrp daemon
+  ~/dest` and `sudo chmod g+s ~/dest`, which, run as root, let it plan (exit
+  0); macOS printed the same refusals with `sudo chgrp wheel`, and no `sudo`
+  line was run there. A tool program in a version folder that was gone gave
+  the cause `~/.local/share/workbench/tools/uv/0.13.7 does not exist`.
+- On November 28, 2026, with builds of commit 1abd8156, on macOS 27.2 in a
+  disposable home and in Ubuntu 24.04 and AlmaLinux 10 containers: a
+  `workbench migrate` whose folders other users could write in printed each
+  refusal's headline once as it ran, then each refusal with its cause and
+  fix lines and `the next apply tries again, once the fixes above are done`
+  (exit 3); the fix lines, typed, let it finish (exit 0). On macOS, after a
+  stopped apply, a file holding its earlier content without the ACL entry,
+  extended attribute and hidden flag it had: the revert planned `~/dest/.zshrc
+  lacks its ACL, extended attributes and hidden flag`, gave all three back
+  (exit 0), planned again (exit 0), and the destination planned (exit 0).
 
 ## Unqualified release gates
 
