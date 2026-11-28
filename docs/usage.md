@@ -25,7 +25,7 @@ already installed); piped, it ends `[WorkBench] Installed vX and its tools`,
 then `applied  nothing` and `next  workbench apply`. A fresh machine's shell
 does not have `~/.local/bin` on `PATH` yet, so run the first apply as
 `~/.local/bin/workbench apply`; that `next` line, and the other `next` lines
-and most fix lines that name `workbench`, give the full path until it is. The
+and the fix lines that name `workbench`, give the full path until it is. The
 first apply writes the shell setup that adds it and ends with `shell  a new
 terminal's shell finds workbench and the other tools` and `next  open a new
 terminal`: a new terminal finds `workbench` and the tools it installed.
@@ -84,12 +84,15 @@ Workbench completion.
 login; with a logged-in `gh`, Workbench asks `gh auth token` for its token, which
 raises GitHub's rate limit. A download fails when no data has arrived for a
 minute, not after a fixed total time, so a slow link works. A token GitHub
-refuses (HTTP 401 or 403) is reported as such and names `gh auth status`,
-`GH_TOKEN` and `GITHUB_TOKEN`. A used-up rate limit (HTTP 403 or 429) says when
-GitHub takes requests again, from its `Retry-After` or `X-RateLimit-Reset`
-header, and, when Workbench sent no token, how to raise the limit: `gh auth
-login`, or without `gh` how to install it first (`sudo apt-get install gh`, `sudo
-dnf install gh` from EPEL, or `brew install gh`). VERSION must be a
+refuses (HTTP 401 or 403) is reported with the cause that Workbench sent the
+GitHub CLI's token, which `gh auth token` gives (`GH_TOKEN` or `GITHUB_TOKEN`
+when one is set, else gh's login), and the fix `gh auth status`. A used-up
+rate limit (HTTP 403 or 429) says in its cause when GitHub takes the next
+request, from its `Retry-After` or `X-RateLimit-Reset` header, and, when
+Workbench sent no token, that the GitHub CLI's login raises the limit, with
+one command per fix line: without `gh`, what installs it (`sudo apt-get
+install gh`; `sudo dnf install epel-release`, then `sudo dnf install gh`; or
+`brew install gh`), then `gh auth login`. VERSION must be a
 release tag such as `v0.2.0` (`0.2.0` is accepted); an empty or malformed value
 exits 2. At a terminal, `update` draws one live view: `[WorkBench] Update`
 and the release it starts from, then one line with a spinner that reads
@@ -338,15 +341,15 @@ real folders (not links), yours, that neither your group nor other users can
 write in, on the machine's own file system, and refuse it otherwise in the
 same words: a folder that others can write in, by its mode or by an ACL
 entry, is refused with the lines that close it first, the `chmod 700` that
-keeps anyone else from adding to it and lets you read it, then the `find` that
-lists what is not yours, to move aside:
+keeps anyone else from adding to it and lets you read it, then one `find` that
+prints each entry that is not yours and moves it aside, to its name with
+`.moved`:
 
 ```text
 ✗ …/notes has mode 0775
     cause  other users can write in it, so what it holds may not be Workbench's
     fix    chmod 700 …/notes
-           find …/notes -not -user NAME
-           move aside what it lists
+           find …/notes -mindepth 1 -not -user NAME -prune -print -exec mv -n '{}' '{}.moved' ';'
 ```
 
 An ACL entry is named in the headline (`…/notes has an ACL that lets other
@@ -874,7 +877,8 @@ aside, such as `mv -n ~/.local/share/workbench/tools/uv/0.13.7
 ~/.local/share/workbench/tools/uv/0.13.7.moved`, and the command that installs
 it again. What others can change but cannot reach gets `chmod -R go-w` on the
 folder, after `chmod -R -N` on a Mac (`setfacl -R -b` on Linux) for an ACL
-entry. A folder of it you cannot read or search gets 0700.
+entry. A folder of it you cannot read or search gets 0700. TOML Kit's
+version folder is read the same way before Python imports it.
 
 `apply` and `update` ask nothing about installing Workbench and its pinned
 tools: running the command is the go-ahead, they change only Workbench's own

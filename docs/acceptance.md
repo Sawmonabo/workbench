@@ -555,8 +555,8 @@ synthetic answers.
   0775 were refused (exit 2, `permissions`) with the mode, the `find` that
   lists what is not the user's and `chmod 700`, each a fix line, and nothing
   was made in them; for the costs folder, typed as printed, the two lines
-  made the next import exit 0 (this build gives `chmod 700` first, then the
-  `find` and `move aside what it lists`). At 0755 the first lock or import
+  made the next import exit 0 (this build gives `chmod 700` first, then one
+  `find` that moves aside what is not the user's). At 0755 the first lock or import
   gave them 0700. At 0300 and 0600 the import worker gave the costs folders
   0700; every other command does the same, at 0200 and 0000 too, as the entry
   on own folders their owner cannot read or search below records. An ACL
@@ -609,7 +609,8 @@ synthetic answers.
   ~/.local/share/workbench/tools/uv/0.13.7.moved` and `workbench update
   --local-build`, which, typed, installed the tool again; a state folder of
   mode 0777 holding a file of another user's was refused with `chmod 700 …`,
-  `find … -not -user ubuntu` and `move aside what it lists`, and the next
+  `find … -not -user ubuntu` and `move aside what it lists` (this build prints
+  the last two as one `find … -exec mv -n '{}' '{}.moved' ';'`), and the next
   `doctor` exited 0. The README's install line, typed on AlmaLinux, installed
   v0.1.31.
 
@@ -790,8 +791,10 @@ synthetic answers.
     entry.
   - A link into Workbench's config or data folder or to its entry point, and
     a hard link to the entry point, stopped the plan (exit 2) with the fix
-    `move it aside`; a link whose ACL denies its owner reading it stopped
-    it (exit 3) with the same fix, and a link to itself with `rm ~/.zshrc`.
+    `move it aside` (this build prints the command, `mv -n` of the link to
+    its name with `.moved`); a link whose ACL denies its owner reading it
+    stopped it (exit 3) with the same fix, and a link to itself with
+    `rm ~/.zshrc`.
     Planning the disposable home itself, 37 of the 38 plans the sweep
     stopped cleared in one round: each fix line was typed as printed, or
     the path moved aside where the fix says so, and the next plan passed.
@@ -2061,7 +2064,8 @@ synthetic answers.
   `CLAUDE_CONFIG_DIR in the environment points Claude Code at ~/alt`, with the
   cause `Claude Code does not read the settings, instructions and costs and
   guard hooks Workbench installs in ~/.claude` and the fix lines
-  `unset CLAUDE_CONFIG_DIR` and `or set it to ~/.claude`.
+  `unset CLAUDE_CONFIG_DIR` and `or set it to ~/.claude` (this build prints
+  the `unset` line alone).
 
 ### Output
 
@@ -2190,7 +2194,8 @@ synthetic answers.
   `gh` installed, gave `wait until` the time GitHub named, then `or sudo
   apt-get install gh` (on AlmaLinux `or sudo dnf install epel-release` and
   `then sudo dnf install gh`) and `then gh auth login`, and the printed lines
-  installed gh. Network failures caused for real were named in words with
+  installed gh (this build names the time in a cause line and prints each
+  command alone, without `or` and `then`). Network failures caused for real were named in words with
   the host (`cannot look up api.github.com: network is unreachable`, `the
   proxy at 127.0.0.1:9 refused the connection`, a certificate not signed by
   a trusted authority, expired or for another name), each with a fix line
@@ -2216,6 +2221,29 @@ synthetic answers.
   conflicts, and an invocation error `workbench SUBCOMMAND --help`. Fix lines
   that name `workbench` in `internal/cli` named `~/.local/bin/workbench`
   while that folder was off `PATH`.
+- On November 28, 2026, with builds of commit ff8f949c, on macOS 27.2 in a
+  disposable home and in Ubuntu 24.04 containers: every fix line that names
+  `workbench` named `~/.local/bin/workbench` while that folder was off
+  `PATH`, with `--local-build` from a checkout; a refusal printed a command
+  on each fix line that has one, and each, typed as printed with only the
+  tested build on `PATH`, exited 0, after which the command passed or named
+  its next cause: `chmod 700`, then the `find … -exec mv -n` for another
+  user's entries in an own folder; `mv -n` for a project marker above a
+  target and for an unrelated `workbench` command; `cp -p` and `mv` for a
+  target with other hard links. A target folder at mode 0777 that
+  holds the checkout was refused for its mode (exit 2, `permissions`) with
+  `chmod go-w`, which cleared it. A TOML Kit file another user could change
+  stopped the plan (exit 3, `tool`) with `mv -n` of its version folder and
+  the update that installs it again, which, typed, let the plan pass. A
+  failed `migrate --approve-plan --json` gave one result per refusal, each
+  with its cause and fix lines (exit 3). Ctrl-C during a plan printed
+  `workbench doctor`, which ran.
+- On November 28, 2026, with a build of commit dce31666 on macOS 27.2 in a
+  disposable home: a file put in a destination's checkpoint folder stopped
+  `revert --dry-run` (exit 2) with `mv -n` of the file to the home folder,
+  which, typed, let it list no checkpoints (exit 0); the launch gate, given
+  an env file that is not there, printed `Cannot read the env file: ~/work.env
+  does not exist; fix: workbench apply` (exit 1).
 
 ## Unqualified release gates
 
