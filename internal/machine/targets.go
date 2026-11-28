@@ -266,11 +266,8 @@ func (p *preparation) folderMode(c operation.Context, target string, action byte
 			"scope",
 			headline,
 			body.With(operation.Explain(
-				operation.FixText(fmt.Sprintf(
-					"or run chmod %04o %s to give it the configuration's mode yourself",
-					desired.Perm,
-					c.ShellPath(target),
-				)),
+				operation.Cause("the chmod gives it the configuration's mode without a checkpoint"),
+				operation.FixPath(target, "chmod", fmt.Sprintf("%04o", desired.Perm)),
 			)),
 		)
 	}

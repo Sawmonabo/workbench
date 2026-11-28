@@ -28,8 +28,8 @@ func Handoff(c Context, expected ReleaseRecord, args []string, ready func()) err
 			ExitConflict,
 			"handoff",
 			"Activated runtime changed before handoff",
-			Fix("workbench", "doctor"),
-			Fix("workbench", "update"),
+			c.WorkbenchFix("doctor"),
+			c.WorkbenchFix("update"),
 		)
 	}
 	entry, err := os.Readlink(c.Paths.Entrypoint())
@@ -38,7 +38,7 @@ func Handoff(c Context, expected ReleaseRecord, args []string, ready func()) err
 			ExitConflict,
 			"handoff",
 			"Runtime entry point changed before handoff",
-			Fix("workbench", "update"),
+			c.WorkbenchFix("update"),
 		)
 	}
 	executable, err := trustedExecutable(expected.Executable, nil, c.Paths.All()[:4])

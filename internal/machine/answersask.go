@@ -222,7 +222,7 @@ func generatedAnswers(c operation.Context, path string) (Answers, error) {
 			"answers",
 			"The machine questions were cancelled",
 			operation.Changed("no answers were saved"),
-			operation.FixText(c.WorkbenchCommand()+" apply"),
+			c.ApplyFix(c.Scope.Root),
 		)
 	}
 	if err != nil {

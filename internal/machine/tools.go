@@ -472,20 +472,20 @@ func wheelFiles(data []byte) (map[string][]byte, error) {
 	return files, nil
 }
 
-// InstallFix is the fix lines that install Workbench's tools: update, or an
-// apply at a terminal, for a release; update --local-build for a checkout,
-// which installs the tools its versions.toml pins. update installs only
-// Workbench's own checked tool files and never asks, so a coding agent can
-// run either update; its apply is refused before it installs anything (see
-// the CLI's consent gate), so no line suggests an unattended apply.
+// InstallFix is the fix line that installs Workbench's tools: update for a
+// release, which an apply at a terminal does too, as a cause says;
+// update --local-build for a checkout, which installs the tools its
+// versions.toml pins. update installs only Workbench's own checked tool
+// files and never asks, so a coding agent can run either update; its apply
+// is refused before it installs anything (see the CLI's consent gate), so
+// no fix line is an apply.
 func InstallFix(c operation.Context) []operation.Part {
-	command := c.WorkbenchCommand()
 	if c.Native.Developer {
-		return []operation.Part{operation.FixText(command + " update --local-build")}
+		return []operation.Part{c.WorkbenchFix("update", "--local-build")}
 	}
 	return []operation.Part{
-		operation.FixText(command + " update"),
-		operation.FixText("or " + command + " apply at a terminal"),
+		operation.Cause("an apply at a terminal installs Workbench's tools too"),
+		c.WorkbenchFix("update"),
 	}
 }
 

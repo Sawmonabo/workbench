@@ -179,5 +179,5 @@ func askAnswers(
 // the apply that uses them next.
 func savedAnswers(c operation.Context, result *operation.Result) {
 	result.Summary = brandTag + " Saved your machine answers"
-	result.Body = operation.Explain(operation.NextText(c.WorkbenchCommand() + " apply"))
+	result.Body = operation.Explain(operation.NextText(c.ApplyCommand(c.Scope.Root)))
 }

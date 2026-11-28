@@ -131,7 +131,7 @@ func githubAPI(ctx context.Context, auth githubAuth, path, tag string, answer an
 				operation.ExitBlocked,
 				"release_unavailable",
 				"No Workbench release "+tag,
-				operation.Fix("workbench", "update", "--list"),
+				operation.WorkbenchFix("update", "--list"),
 			)
 		}
 		return operation.Fail(

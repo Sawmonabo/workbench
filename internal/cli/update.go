@@ -138,7 +138,7 @@ func stoppedBeforeTools(c operation.Context, release string) error {
 		operation.ExitInterrupted,
 		"interrupted",
 		"Stopped after installing "+release+", before its tools",
-		operation.FixText(c.WorkbenchCommand()+" update"),
+		c.WorkbenchFix("update"),
 	)
 }
 
@@ -175,7 +175,7 @@ func installCheckoutTools(
 	}
 	result.Summary = brandTag + " This checkout's tools are in place"
 	result.Body = operation.Explain(
-		operation.NextText(c.WorkbenchCommand() + " apply --local-build"),
+		operation.NextText(c.ApplyCommand(c.Scope.Root)),
 	)
 	outcome := "Up to date: this checkout's tools"
 	installed := slices.ContainsFunc(result.Results, func(component operation.Component) bool {
@@ -467,7 +467,7 @@ func installTools(
 	result.Summary = brandTag + " Installed " + version + " and its tools"
 	result.Body = operation.Explain(
 		operation.Line{Label: "applied", Text: "nothing"},
-		operation.NextText(c.WorkbenchCommand()+" apply"),
+		operation.NextText(c.ApplyCommand(c.Scope.Root)),
 	)
 	outcome := "Updated to " + version
 	if first {

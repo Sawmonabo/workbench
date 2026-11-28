@@ -144,7 +144,8 @@ func (a *applyRun) apply() error {
 			operation.ExitBlocked,
 			"privilege",
 			"Installing Homebrew needs your Mac password",
-			operation.FixText("run "+a.c.WorkbenchCommand()+" apply in a terminal"),
+			operation.Cause("only an apply at a terminal asks for it"),
+			a.c.ApplyFix(a.c.Scope.Root),
 		)
 	}
 	return operation.WithAdmin(a.ctx, a.c, a.m, admin, func(askpass string) error {
@@ -477,7 +478,7 @@ func provisioningFailure(c operation.Context, err error) error {
 			"interrupted",
 			"Interrupted",
 			operation.Kept("what already ran"),
-			operation.FixText(c.WorkbenchCommand()+" apply"),
+			c.ApplyFix(c.Scope.Root),
 		)
 	}
 	headline, body := operation.Explained(err)
@@ -488,7 +489,7 @@ func provisioningFailure(c operation.Context, err error) error {
 		operation.Explain(operation.Cause(headline)).With(body).With(operation.Explain(
 			operation.Kept("what the other steps did"),
 			operation.FixText("correct what the output above names"),
-			operation.FixText(c.WorkbenchCommand()+" apply"),
+			c.ApplyFix(c.Scope.Root),
 		)),
 	)
 }
@@ -511,7 +512,7 @@ func (a *applyRun) reportEffects(plan operation.Plan) error {
 		"effects",
 		"A step could not be done (marked blocked above)",
 		operation.Changed("everything else"),
-		operation.FixText(a.c.WorkbenchCommand()+" apply"),
+		a.c.ApplyFix(a.c.Scope.Root),
 	)
 }
 

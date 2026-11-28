@@ -197,7 +197,7 @@ func openLedger(
 	exists := err == nil && info.Size() > 0
 	if !exists && !create {
 		return nil, ledgerProblem(operation.ExitBlocked, path,
-			"no ledger yet", operation.Fix("workbench", "agent", "costs", "ingest", "--worker"))
+			"no ledger yet", operation.WorkbenchFix("agent", "costs", "ingest", "--worker"))
 	}
 	ledger := &Ledger{Path: path, steps: steps}
 	// Write locks are taken at BEGIN, so two processes upgrading or ingesting

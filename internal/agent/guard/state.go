@@ -155,10 +155,12 @@ func WatcherRuns() (bool, error) {
 const WatcherSilentHeadline = "nothing answers on the watcher's socket"
 
 // WatcherSilentBody is the cause and fix under [WatcherSilentHeadline].
-var WatcherSilentBody = operation.Explain(
-	operation.Cause("its lock is held by a watcher that is starting or cannot serve"),
-	operation.Fix("workbench", "agent", "guard", "logs"),
-)
+func WatcherSilentBody() operation.Body {
+	return operation.Explain(
+		operation.Cause("its lock is held by a watcher that is starting or cannot serve"),
+		operation.WorkbenchFix("agent", "guard", "logs"),
+	)
+}
 
 // locate is the guard folder where Root says, for part, with nothing opened
 // or made: the watcher takes its lock before it opens anything (see open).

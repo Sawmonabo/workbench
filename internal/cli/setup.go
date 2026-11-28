@@ -40,7 +40,7 @@ func setUp(
 				operation.ExitBlocked,
 				"answers",
 				"Without a terminal, setup needs saved answers",
-				operation.FixText(c.WorkbenchCommand()+" answers import FILE"),
+				c.WorkbenchFix("answers", "import", "FILE"),
 			)
 		}
 		// Native init cannot ask here, and a question it reaches fails with

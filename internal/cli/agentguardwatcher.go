@@ -40,15 +40,17 @@ var watcherAbsent = operation.Warn("The watcher is not running; the next agent c
 // old for this view, which never answers the hello, or one that speaks
 // another protocol version.
 func watcherUnusable(headline string) operation.Warning {
-	return operation.Warn(headline, workbenchFix(pathsOnly(), []string{"update"}))
+	return operation.Warn(headline, operation.WorkbenchFix("update"))
 }
 
 // watcherSilent is what the view says while the watcher's lock is held and
 // nothing answers on its socket: doctor's headline, cause and fix (see
 // guard.WatcherSilentHeadline).
-var watcherSilent = operation.Warning{
-	Message: capitalized(guard.WatcherSilentHeadline),
-	Body:    guard.WatcherSilentBody,
+func watcherSilent() operation.Warning {
+	return operation.Warning{
+		Message: capitalized(guard.WatcherSilentHeadline),
+		Body:    guard.WatcherSilentBody(),
+	}
 }
 
 // watcherUnknown is what doctor says, and the view with its first letter
@@ -118,7 +120,7 @@ func connectWatcher() tea.Msg {
 				Body:    body,
 			}}
 		case runs:
-			return connectedMsg{problem: watcherSilent}
+			return connectedMsg{problem: watcherSilent()}
 		}
 		return connectedMsg{problem: watcherAbsent}
 	case err != nil:

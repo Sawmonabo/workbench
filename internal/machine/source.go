@@ -103,7 +103,7 @@ func SelectedSource(c operation.Context) (map[string][]byte, error) {
 			operation.ExitBlocked,
 			"source",
 			"No Workbench release is active to read tool versions from",
-			operation.Fix("workbench", "update"),
+			c.WorkbenchFix("update"),
 			operation.FixText(release.InstallCommand),
 		)
 	}
@@ -257,7 +257,7 @@ func SourceSnapshot(
 			operation.ExitBlocked,
 			"source",
 			"No verified Workbench release is active",
-			operation.Fix("workbench", "update"),
+			operation.WorkbenchFix("update"),
 		)
 	}
 	files, err := readSource(source)
@@ -279,7 +279,7 @@ func SourceSnapshot(
 				// is active does this one's verified bundle replace it. Which
 				// release is the person's pick, from the list, so that line
 				// is an instruction.
-				operation.Fix("workbench", "update", "--list"),
+				operation.WorkbenchFix("update", "--list"),
 				operation.FixText("install another release, then this one again"),
 			)
 		}
@@ -298,7 +298,7 @@ func SourceSnapshot(
 			// An update keeps the active release's folder as it is, and one
 			// of the same release finds it installed: only once another
 			// release is active does this one's verified bundle replace it.
-			operation.Fix("workbench", "update", "--list"),
+			operation.WorkbenchFix("update", "--list"),
 			operation.FixText("install another release, then this one again"),
 		)
 	}

@@ -56,7 +56,7 @@ var unplannedFlags = []string{
 }
 
 // replan is the commands that make and approve a new plan of cmd's run, each
-// a fix line (see [workbenchFix]): the dry run that prints the plan and its
+// a fix line (see [operation.Context.WorkbenchFix]): the dry run that prints the plan and its
 // digest, then the run that approves the plan by that digest, each with
 // cmd's arguments and every flag given to it that picks the plan (all but
 // unplannedFlags, and but one given its default).
@@ -64,8 +64,8 @@ func replan(cmd *cobra.Command, c operation.Context) []operation.Part {
 	words := append(subcommand(cmd), cmd.Flags().Args()...)
 	flags := givenFlags(cmd, unplannedFlags)
 	return []operation.Part{
-		workbenchFix(c, slices.Concat(words, []string{"--dry-run", "--json"}, flags)),
-		workbenchFix(c, slices.Concat(words, []string{"--approve-plan", "DIGEST"}, flags)),
+		c.WorkbenchFix(slices.Concat(words, []string{"--dry-run", "--json"}, flags)...),
+		c.WorkbenchFix(slices.Concat(words, []string{"--approve-plan", "DIGEST"}, flags)...),
 	}
 }
 
@@ -79,7 +79,7 @@ func runAgain(
 	drop ...string,
 ) operation.Part {
 	words := append(subcommand(cmd), args...)
-	return workbenchFix(c, append(words, givenFlags(cmd, append(drop, "help"))...))
+	return c.WorkbenchFix(append(words, givenFlags(cmd, append(drop, "help"))...)...)
 }
 
 // subcommand is the words of cmd's command after workbench: apply, project
@@ -111,25 +111,6 @@ func givenFlags(cmd *cobra.Command, skip []string) []string {
 		}
 	})
 	return flags
-}
-
-// workbenchFix is the fix line that runs workbench with words: what to type
-// to run it (see [operation.Context.WorkbenchCommand]), then each of words as
-// a word a shell reads back, a path under c's home written from ~.
-func workbenchFix(c operation.Context, words []string) operation.Part {
-	quoted := []string{c.WorkbenchCommand()}
-	for _, word := range words {
-		quoted = append(quoted, c.ShellPath(word))
-	}
-	return operation.FixText(strings.Join(quoted, " "))
-}
-
-// pathsOnly is a context of Workbench's paths alone, resolved read-only, for
-// a fix line made where no command's context is at hand (see
-// [workbenchFix]); one that cannot be resolved still names workbench.
-func pathsOnly() operation.Context {
-	c, _ := operation.Resolve(operation.Options{ReadOnly: true})
-	return c
 }
 
 // checkConsent is the approval rule apply and migrate share, checked

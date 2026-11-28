@@ -117,13 +117,13 @@ func checkMbx(
 		line.Message = "not installed"
 		line.Body = operation.Explain(
 			operation.Cause("the optional Rust build cache step installs it, once ticked"),
-			operation.Fix("workbench", "apply", "--choose"),
+			c.ApplyFix(c.Scope.Root, "--choose"),
 		)
 		if ticked {
 			line.Status = operation.StatusAbsent
 			line.Body = operation.Explain(
 				operation.Cause("Rust build cache is ticked, and the next apply installs it"),
-				operation.Fix("workbench", "apply"),
+				c.ApplyFix(c.Scope.Root),
 			)
 		}
 		return line
@@ -136,7 +136,7 @@ func checkMbx(
 	case ticked && newerDotted(pin.Version, have):
 		line.Status = operation.StatusPending
 		line.Message = "mbx " + have + " in ~/.local/bin (pinned " + pin.Version + ")"
-		line.Body = operation.Explain(operation.Fix("workbench", "apply"))
+		line.Body = operation.Explain(c.ApplyFix(c.Scope.Root))
 	default:
 		line.Message = "mbx " + have + " in ~/.local/bin (pinned " + pin.Version + ")"
 	}
@@ -556,7 +556,11 @@ var optionalEffects = []operation.Effect{
 // platform. It is ignored, not refused, so one stale name never
 // blocks a plan. The warnings follow the saved file, not the selection being
 // planned, so a plan and its recheck under the locks read them alike.
-func staleSelectionWarnings(saved Selection, effects []operation.Effect) []operation.Warning {
+func staleSelectionWarnings(
+	c operation.Context,
+	saved Selection,
+	effects []operation.Effect,
+) []operation.Warning {
 	var warnings []operation.Warning
 	for _, name := range saved.Select {
 		if !slices.ContainsFunc(
@@ -568,7 +572,7 @@ func staleSelectionWarnings(saved Selection, effects []operation.Effect) []opera
 				operation.Warn(
 					"Saved choice "+name+" is not offered here",
 					operation.Outcome("it is ignored"),
-					operation.Fix("workbench", "apply", "--reset"),
+					c.ApplyFix(c.Scope.Root, "--reset"),
 				),
 			)
 		}

@@ -35,13 +35,12 @@ func applyStep(
 			)
 		case own == nil:
 			return o.runPrinted(cmd, func(*operation.Result) error {
-				c := pathsOnly()
 				return operation.Fail(
 					operation.ExitInvalid,
 					"invocation",
 					cmd.Name()+" is an apply step",
-					workbenchFix(c, fix),
-					workbenchFix(c, append(subcommand(cmd), "--probe")),
+					operation.WorkbenchFix(fix...),
+					operation.WorkbenchFix(append(subcommand(cmd), "--probe")...),
 				)
 			})
 		}
@@ -66,7 +65,7 @@ func applyStep(
 						operation.ExitBlocked,
 						"consent",
 						step+" run is the apply's "+effect+" step",
-						workbenchFix(pathsOnly(), fix),
+						operation.WorkbenchFix(fix...),
 					)
 				}
 				return run(cmd)

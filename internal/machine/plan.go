@@ -221,7 +221,7 @@ func (p *preparation) selectEffects(
 		return err
 	}
 	if !selection.Forget {
-		p.Plan.Warnings = append(p.Plan.Warnings, staleSelectionWarnings(saved, offered)...)
+		p.Plan.Warnings = append(p.Plan.Warnings, staleSelectionWarnings(c, saved, offered)...)
 	}
 	p.Plan.Effects = applySelection(p.Plan.Effects, selection, saved)
 	if c.Native.Destination != c.Home {
@@ -327,20 +327,11 @@ func (p *preparation) checkPrerequisites(
 		return nil, operation.FailAs(operation.ExitBlocked, "answers", err)
 	}
 	if !found {
-		command := c.WorkbenchCommand()
-		fixes := []operation.Part{
-			operation.FixText("run " + command + " apply at a terminal"),
-			operation.FixText("or " + command + " answers import FILE"),
-		}
-		if c.Native.Developer {
-			// apply --local-build never asks the questions.
-			fixes = []operation.Part{operation.FixText(command + " answers import FILE")}
-		}
 		return nil, operation.Fail(
 			operation.ExitBlocked,
 			"answers",
 			"Machine answers are missing",
-			fixes...)
+			askingApply(c, "them")...)
 	}
 	answers, err := parseAnswers(c, answersRaw)
 	if err != nil {

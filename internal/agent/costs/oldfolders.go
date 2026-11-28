@@ -534,7 +534,7 @@ func gate(ctx context.Context, paths Paths, move bool) (Paths, error) {
 			operation.ExitBlocked,
 			"migrate",
 			"The costs files are moving to Workbench's folders",
-			operation.Fix("workbench", "migrate"),
+			operation.WorkbenchFix("migrate"),
 		)
 	}
 	var moveErr error

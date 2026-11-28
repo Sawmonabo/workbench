@@ -197,7 +197,7 @@ func hookFixes(c operation.Context, tool costs.Tool, states []string) []operatio
 		}
 	}
 	if toolconfig.ApplyFixes(home, tool.Title, states) {
-		parts = append(parts, operation.FixText(c.WorkbenchCommand()+" apply"))
+		parts = append(parts, c.ApplyFix(c.Scope.Root))
 	}
 	return parts
 }
@@ -233,7 +233,7 @@ func guardWatcher(ctx context.Context) operation.Component {
 	client, err := guard.Dial(ctx)
 	if err != nil {
 		line.Status = operation.StatusConflict
-		line.Message, line.Body = guard.WatcherSilentHeadline, guard.WatcherSilentBody
+		line.Message, line.Body = guard.WatcherSilentHeadline, guard.WatcherSilentBody()
 		if !errors.Is(err, syscall.ENOENT) && !errors.Is(err, syscall.ECONNREFUSED) {
 			line.Body = operation.Explain(operation.Line{Label: "socket", Text: err.Error()}).
 				With(line.Body)
@@ -265,7 +265,7 @@ func oldAgentFolders(c operation.Context) []operation.Component {
 		// The next apply's migrations step does it too, or says why a folder
 		// stays.
 		line.Body = body.With(
-			operation.Explain(operation.FixText(c.WorkbenchCommand() + " migrate")),
+			operation.Explain(c.WorkbenchFix("migrate")),
 		)
 	}
 	return []operation.Component{line}

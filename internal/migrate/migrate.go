@@ -267,8 +267,11 @@ func Run(ctx context.Context, l Locations, wanted []string, say func(string)) er
 	case len(newer) > 0:
 		return operation.Fail(operation.ExitBlocked, "migrate",
 			strings.Join(newer, ", ")+" "+needsNewer,
-			operation.Fix("workbench", "update"),
-			operation.Fix("workbench", "apply"))
+			// Only a home apply runs the migrate step, so its apply line has
+			// no --destination; the step is not told whether the apply had
+			// --local-build, so the line is a release's apply.
+			operation.WorkbenchFix("update"),
+			operation.WorkbenchFix("apply"))
 	}
 	return nil
 }

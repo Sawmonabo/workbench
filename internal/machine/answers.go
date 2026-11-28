@@ -147,7 +147,7 @@ func Askable(c operation.Context) ([]string, error) {
 			operation.ExitInvalid,
 			"ask",
 			"This machine has no saved answers for answers ask to change",
-			operation.FixText(c.WorkbenchCommand()+" apply"),
+			c.ApplyFix(c.Scope.Root),
 		)
 	}
 	answers, err := readAnswers(raw)
@@ -188,23 +188,33 @@ func answerMissing(c operation.Context, code operation.Exit, a Answers, key stri
 	if key == "" {
 		return nil
 	}
-	command := c.WorkbenchCommand()
 	message := "Machine answer " + key + " is missing"
-	fixes := []operation.Part{
-		operation.FixText("run " + command + " apply at a terminal, without --local-build"),
-		operation.FixText("or " + command + " answers import FILE"),
-	}
+	fixes := askingApply(c, "it")
 	if _, saved := a[key]; saved && slices.Contains(derivedAnswers, key) {
 		message = "Machine answer " + key + " does not match machine_role or this host"
-		fixes = []operation.Part{operation.FixText(command + " answers import FILE")}
+		fixes = []operation.Part{c.WorkbenchFix("answers", "import", "FILE")}
 	} else if saved {
 		message = "Machine answer " + key + " is invalid"
 		fixes = []operation.Part{
-			operation.FixText("run " + command + " answers ask " + key + " at a terminal"),
-			operation.FixText("or " + command + " answers import FILE"),
+			operation.Cause("answers ask asks for it again only at a terminal; " +
+				"answers import FILE saves it from a file"),
+			c.WorkbenchFix("answers", "ask", key),
 		}
 	}
 	return operation.Fail(code, "answers", message, fixes...)
+}
+
+// askingApply is the cause and fix line that give a machine answer, or all
+// of them, which what names: the apply of c's destination that asks for it,
+// without --local-build, since apply --local-build never asks, and it only
+// at a terminal, as the cause says, beside answers import FILE.
+func askingApply(c operation.Context, what string) []operation.Part {
+	c.Native.Developer = false
+	return []operation.Part{
+		operation.Cause("an apply without --local-build asks for " + what +
+			" only at a terminal; answers import FILE saves " + what + " from a file"),
+		c.ApplyFix(c.Scope.Root),
+	}
 }
 
 // Unasked refuses (exit 3) the saved answers in seed when the questionnaire

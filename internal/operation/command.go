@@ -3,6 +3,7 @@ package operation
 import (
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/Sawmonabo/workbench/internal/display"
 )
@@ -45,6 +46,40 @@ func (c Context) WorkbenchCommand() string {
 		return "workbench"
 	}
 	return c.ShellPath(entry)
+}
+
+// WorkbenchFix is the fix line that runs workbench with words: what to type
+// to run it ([Context.WorkbenchCommand]), then each of words as a word a
+// shell reads back, a path under c.Home written from ~ ([Context.ShellPath]).
+// Every line that names Workbench is made here, or by [Context.ApplyFix] for
+// an apply, so it runs the Workbench the person ran.
+func (c Context) WorkbenchFix(words ...string) Part {
+	return FixText(c.commandLine(c.WorkbenchCommand(), words))
+}
+
+// ApplyFix is the fix line that applies root as c's run does,
+// [Context.ApplyCommand], with words, such as --reset, after it.
+func (c Context) ApplyFix(root string, words ...string) Part {
+	return FixText(c.commandLine(c.ApplyCommand(root), words))
+}
+
+// commandLine is command, then each of words as [Context.WorkbenchFix]
+// writes them.
+func (c Context) commandLine(command string, words []string) string {
+	line := []string{command}
+	for _, word := range words {
+		line = append(line, c.ShellPath(word))
+	}
+	return strings.Join(line, " ")
+}
+
+// WorkbenchFix is [Context.WorkbenchFix] of this process's own paths,
+// resolved read-only, for a line made where no command's context is at
+// hand: a package that has none, or a line written before a command
+// resolves one. Paths that cannot be resolved still name workbench.
+func WorkbenchFix(words ...string) Part {
+	c, _ := Resolve(Options{ReadOnly: true})
+	return c.WorkbenchFix(words...)
 }
 
 // ApplyCommand is what to type to apply the machine configuration to root:

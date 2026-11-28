@@ -223,7 +223,7 @@ func (a Admin) prompt(ctx context.Context, c Context) error {
 		"Workbench could not get administrator rights",
 		Changed("nothing"),
 		FixText("make sure this account is an administrator"),
-		FixText(c.WorkbenchCommand()+" apply"),
+		c.ApplyFix(c.Scope.Root),
 	)
 }
 
@@ -269,7 +269,7 @@ func (a Admin) ask(ctx context.Context, c Context) (string, error) {
 		"Workbench could not get administrator rights",
 		Changed("nothing"),
 		FixText("make sure this account is an administrator"),
-		FixText(c.WorkbenchCommand()+" apply"),
+		c.ApplyFix(c.Scope.Root),
 	)
 }
 

@@ -355,7 +355,7 @@ func ValidateSelection(c operation.Context) error {
 			operation.ExitConflict,
 			"activation_incomplete",
 			"An update was interrupted while it switched releases",
-			operation.Fix("workbench", "update", journal.Candidate.Identity.Release),
+			c.WorkbenchFix("update", journal.Candidate.Identity.Release),
 		)
 	}
 	state, err := operation.ReadState(c.Paths)
@@ -494,7 +494,7 @@ func switchRuntime(
 	}
 	defer func() { _ = os.Remove(pending) }()
 	// The journal stays running, so only an update of its release finishes.
-	finish := operation.Fix("workbench", "update", journal.Candidate.Identity.Release)
+	finish := c.WorkbenchFix("update", journal.Candidate.Identity.Release)
 	restore := func(cause error, unrestored string) error {
 		state.ActiveRelease = journal.Previous
 		if m.WriteState(*state) != nil {
@@ -561,7 +561,7 @@ func replacedRuntime(
 				operation.ExitConflict,
 				"activation_incomplete",
 				"An interrupted update of "+journal.Candidate.Identity.Release+" is not finished",
-				operation.Fix("workbench", "update", journal.Candidate.Identity.Release),
+				operation.WorkbenchFix("update", journal.Candidate.Identity.Release),
 			)
 		}
 		previous = journal.Previous

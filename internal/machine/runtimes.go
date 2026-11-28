@@ -92,7 +92,7 @@ func checkRuntimes(
 	states[4].skipped = skipped("runtime-managers", "macos-packages")
 	components := make([]operation.Component, 0, len(states))
 	for _, state := range states {
-		components = append(components, state.component(mode))
+		components = append(components, state.component(mode, c.ApplyFix(c.Scope.Root)))
 	}
 	return components
 }
@@ -101,8 +101,9 @@ func checkRuntimes(
 // it up is turned off in the saved choices.
 const skippedStep = "its step is skipped (saved)"
 
-// component is the doctor line of one runtime.
-func (r runtimeState) component(mode string) operation.Component {
+// component is the doctor line of one runtime in versions mode mode; apply
+// is the line that applies the machine as doctor's run picks it.
+func (r runtimeState) component(mode string, apply operation.Part) operation.Component {
 	line := operation.Component{Name: r.name, Status: operation.StatusComplete}
 	shown := r.have + r.from
 	switch {
@@ -113,7 +114,7 @@ func (r runtimeState) component(mode string) operation.Component {
 		line.Body = operation.Explain(operation.Cause(skippedStep))
 	case r.have == "":
 		line.Status, line.Message = operation.StatusAbsent, "not installed"
-		line.Body = operation.Explain(operation.Fix("workbench", "apply"))
+		line.Body = operation.Explain(apply)
 	case r.off && r.skipped:
 		line.Status = operation.StatusSkipped
 		line.Message = shown + " (pinned " + r.pin + ")"
@@ -125,7 +126,7 @@ func (r runtimeState) component(mode string) operation.Component {
 		for _, off := range r.lines {
 			parts = append(parts, off)
 		}
-		line.Body = operation.Explain(append(parts, operation.Fix("workbench", "apply"))...)
+		line.Body = operation.Explain(append(parts, apply)...)
 	case r.note != "":
 		line.Message = shown + " (" + r.note + ")"
 		if r.kept != "" {
