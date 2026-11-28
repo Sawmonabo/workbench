@@ -213,7 +213,7 @@ func unfinishedApply(c operation.Context, state *operation.State) operation.Comp
 	}
 	if len(component.Fix) == 0 && (unfinished == nil || unfinished.Removed == "") {
 		component.Body = component.With(
-			operation.Explain(operation.FixText(c.ApplyCommand(partial.Scope.Root))),
+			operation.Explain(c.ApplyFix(partial.Scope.Root)),
 		)
 	}
 	return component
