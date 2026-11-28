@@ -609,17 +609,9 @@ func (c Context) validateLinkTarget(path, target string) error {
 		targets = append(targets, resolved)
 	}
 	entrypoint := c.Paths.Entrypoint()
-	protected := []string{
-		c.Native.Source,
-		c.Paths.Config,
-		c.Paths.Data,
-		c.Paths.State,
-		c.Paths.Cache,
-		entrypoint,
-	}
 	own := false
 	for _, candidate := range targets {
-		for _, excluded := range protected {
+		for _, excluded := range c.ownPaths() {
 			own = own || excluded != "" && Within(excluded, candidate)
 		}
 	}
@@ -649,15 +641,7 @@ func (c Context) ValidateContainer(path string) error {
 		path == c.Scope.Root {
 		return Fail(ExitInvalid, "scope", "Container must lie strictly inside the selected scope")
 	}
-	protected := []string{
-		c.Native.Source,
-		c.Paths.Config,
-		c.Paths.Data,
-		c.Paths.State,
-		c.Paths.Cache,
-		c.Paths.Entrypoint(),
-	}
-	for _, excluded := range protected {
+	for _, excluded := range c.ownPaths() {
 		if excluded != "" && Within(excluded, path) {
 			return Fail(ExitInvalid, "scope", "Container is protected Workbench state")
 		}
@@ -676,22 +660,57 @@ func (c Context) ValidateContainer(path string) error {
 	return nil
 }
 
+// ownPaths are what Workbench keeps for itself: its source, its config,
+// data, state and cache folders and its entry point; the source is "" where
+// none is selected.
+func (c Context) ownPaths() []string {
+	return []string{
+		c.Native.Source,
+		c.Paths.Config,
+		c.Paths.Data,
+		c.Paths.State,
+		c.Paths.Cache,
+		c.Paths.Entrypoint(),
+	}
+}
+
+// ValidateManaged checks a path a plan manages: nil for a target
+// [Context.ValidateTarget] accepts, and for a container, a folder above
+// Workbench's own files that [Context.ValidateContainer] accepts, with
+// container true. A folder that holds Workbench's own files is judged as a
+// container only, so its refusal is the container's, which names what is
+// wrong with it, such as a mode others can write in; any other path's is
+// the target's.
+func (c Context) ValidateManaged(path string) (container bool, err error) {
+	targetErr := c.ValidateTarget(path)
+	if targetErr == nil {
+		return false, nil
+	}
+	containerErr := c.ValidateContainer(path)
+	if containerErr == nil {
+		return true, nil
+	}
+	for _, own := range c.ownPaths() {
+		if own != "" && own != path && Within(path, own) {
+			return false, containerErr
+		}
+	}
+	return false, targetErr
+}
+
 // isContainer reports whether path is a directory that holds Workbench's own
-// files rather than a target: ValidateTarget refuses it only because it
-// overlaps Workbench's runtime state, and ValidateContainer accepts it.
+// files rather than a target (see [Context.ValidateManaged]).
 func (c Context) isContainer(path string) bool {
-	return c.ValidateTarget(path) != nil && c.ValidateContainer(path) == nil
+	container, err := c.ValidateManaged(path)
+	return err == nil && container
 }
 
 // validateImagePath is ValidateTarget, plus an existing directory that holds
-// Workbench's own files. Image writes to such a directory change only its
-// mode, group and attributes: writeImage refuses to replace a directory, and
-// removing a non-empty one fails.
+// Workbench's own files (see [Context.ValidateManaged]). Image writes to such
+// a directory change only its mode, group and attributes: writeImage refuses
+// to replace a directory, and removing a non-empty one fails.
 func (c Context) validateImagePath(path string) error {
-	err := c.ValidateTarget(path)
-	if err != nil && c.ValidateContainer(path) == nil {
-		return nil
-	}
+	_, err := c.ValidateManaged(path)
 	return err
 }
 

@@ -34,12 +34,11 @@ func (p *preparation) readTargets(
 	slices.Sort(targets)
 	containers := map[string]bool{}
 	for _, target := range targets {
-		if err = c.ValidateTarget(target); err != nil {
-			if containerErr := c.ValidateContainer(target); containerErr != nil {
-				return nil, nil, err
-			}
-			containers[target] = true
+		container, validateErr := c.ValidateManaged(target)
+		if validateErr != nil {
+			return nil, nil, validateErr
 		}
+		containers[target] = container
 		image, readErr := operation.ReadImage(c, target)
 		if containers[target] {
 			info, statErr := os.Lstat(target)
