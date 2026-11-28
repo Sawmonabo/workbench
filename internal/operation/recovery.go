@@ -501,6 +501,30 @@ func heldConflict(held map[int]string) error {
 	)
 }
 
+// pairRecovery records, at a checkpoint's first revert, the outcome each
+// target pairs with (PairPost), and for one the apply did not write its
+// earlier image as the one the apply left. Preflight took a target of
+// unknown outcome as it is (cp.found): one moved aside pairs as written,
+// with the image the apply approved, since what the apply left there cannot
+// be told; one that holds its earlier image but for what it lacks pairs as
+// not written.
+func (cp *Checkpoint) pairRecovery() {
+	cp.journal.PairPost = append([]targetOutcome{}, cp.journal.Known...)
+	for i, known := range cp.journal.PairPost {
+		if known == outcomeUnknown {
+			known = outcomeAfter
+			if found, ok := cp.found[i]; ok && found.Kind != ImageAbsent {
+				known = outcomeBefore
+			}
+			cp.journal.PairPost[i] = known
+		}
+		if known == outcomeBefore {
+			cp.changes[i].After = cp.changes[i].Before
+			cp.journal.PostAttributes[i] = cp.changes[i].Before.Attributes
+		}
+	}
+}
+
 // RecoveryPlan previews restoring the selected checkpoint after checking
 // every target still holds its recorded post-image.
 func RecoveryPlan(c Context, selector RecoverySelector) (_ Plan, err error) {
@@ -626,20 +650,7 @@ func Recover(
 			}
 			cp.journal.OperationID = operationID
 			if !cp.journal.RecoveryCreated {
-				cp.journal.PairPost = append([]targetOutcome{}, cp.journal.Known...)
-				for i, known := range cp.journal.PairPost {
-					switch known {
-					case outcomeBefore:
-						cp.changes[i].After = cp.changes[i].Before
-						cp.journal.PostAttributes[i] = cp.changes[i].Before.Attributes
-					case outcomeUnknown:
-						// Preflight took the target as moved aside, so what the
-						// apply left there cannot be told: the pair keeps the
-						// image the apply approved, as for one known written.
-						cp.journal.PairPost[i] = outcomeAfter
-					case outcomeAfter:
-					}
-				}
+				cp.pairRecovery()
 			}
 			cp.journal.RecoveryCreated = true
 			cp.journal.Direction = "forward"
