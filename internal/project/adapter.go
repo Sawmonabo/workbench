@@ -4,7 +4,6 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -98,11 +97,13 @@ func (p *Proposal) adapter(
 	python, library, version, deps, err := adapterDependency(ctx, c)
 	p.Plan.Dependencies = deps
 	if err != nil {
+		// The prerequisite is the refusal itself, which says what stops the
+		// adapter: a tool that is missing or a folder of it another user can
+		// change.
+		message, body := operation.Explained(err)
 		p.Plan.Prerequisites = append(
 			p.Plan.Prerequisites,
-			operation.Warn(
-				"Workbench's private Python and TOML Kit are missing",
-				machine.InstallFix(c)...),
+			operation.Warning{Message: message, Body: body},
 		)
 		return nil, err
 	}
@@ -205,7 +206,7 @@ func adapterDependency(
 	if err != nil {
 		return operation.Dependency{}, "", "", nil, err
 	}
-	deps, _ := machine.ResolveDependencies(ctx, c, requirements, recorded, os.Getenv("PATH"))
+	deps, results := machine.ResolveDependencies(ctx, c, requirements, recorded, os.Getenv("PATH"))
 	library, err := machine.TomlkitPath(c, requirements)
 	if err != nil {
 		return operation.Dependency{}, "", "", deps, err
@@ -215,12 +216,21 @@ func adapterDependency(
 			return dep, library, filepath.Base(filepath.Dir(library)), deps, nil
 		}
 	}
+	// Python's line says why no Python qualified and what installs it.
+	for _, result := range results {
+		if result.Name == "python3" {
+			return operation.Dependency{}, "", "", deps, operation.FailWith(
+				operation.ExitBlocked,
+				"dependency",
+				"python3: "+result.Message,
+				result.Body,
+			)
+		}
+	}
 	return operation.Dependency{}, "", "", deps, operation.Fail(
 		operation.ExitBlocked,
 		"dependency",
-		fmt.Sprintf(
-			"Approved management Python and TOML Kit setup required before project preview (%s)",
-			filepath.Base(library),
-		),
+		"Workbench's private Python is not installed",
+		machine.InstallFix(c)...,
 	)
 }

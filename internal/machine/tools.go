@@ -117,6 +117,11 @@ func setupDependencies(
 		if err = acquireTomlkit(ctx, c, requirements); err != nil {
 			return nil, err
 		}
+		// What the install kept as it was, such as a file another user
+		// can change, is refused here as a project run would refuse it.
+		if _, err = TomlkitPath(c, requirements); err != nil {
+			return nil, err
+		}
 		c.Tool("tomlkit", operation.ToolReady, requirements.Tomlkit, "")
 	}
 	c.Step("checking the installed tools")
@@ -464,10 +469,15 @@ func InstallFix(c operation.Context) []operation.Part {
 }
 
 // TomlkitPath is read-only and rechecks the trusted wheel and every installed
-// member before the caller gives that directory to isolated Python.
+// member before the caller gives that directory to isolated Python, which
+// imports what it holds: the folder must hold nothing another user can
+// change, as any tool's folder (see [operation.CheckToolFolder]).
 func TomlkitPath(c operation.Context, requirements Requirements) (string, error) {
 	directory := filepath.Join(c.Paths.Data, "tools", "tomlkit", requirements.Tomlkit)
 	if err := operation.PrivateTree(c.Paths.Data, directory, false); err != nil {
+		return "", err
+	}
+	if err := operation.CheckToolFolder(c.Paths.Data, directory, InstallFix(c)...); err != nil {
 		return "", err
 	}
 	data, err := operation.ReadRegularFile(filepath.Join(directory, "distribution.whl"), 16<<20)
