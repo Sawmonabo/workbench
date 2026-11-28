@@ -223,9 +223,7 @@ func guardWatcher(ctx context.Context) operation.Component {
 		return line
 	case !runs:
 		line.Status = operation.StatusSkipped
-		line.Message = "not running"
-		line.Body = operation.Explain(
-			operation.Cause("the next agent session starts it, and it exits when idle"))
+		line.Message, line.Body = "not running", guard.WatcherAbsentBody()
 		return line
 	}
 	ctx, cancel := context.WithTimeout(ctx, time.Second)

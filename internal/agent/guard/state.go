@@ -146,12 +146,19 @@ func WatcherRuns() (bool, error) {
 	return held, nil
 }
 
-// WatcherSilentHeadline and WatcherSilentBody are what doctor says, and the
-// view in one sentence ([operation.Body.Sentence]), when a process holds the
-// watcher's lock (see [WatcherRuns]) but nothing answers on its socket: a
-// watcher that is starting, or one that cannot serve, whose log, which the
-// fix shows, says why; a hook moving the guard folder holds the lock for an
-// instant too.
+// WatcherAbsentBody is what doctor and the view say under their line that
+// no watcher runs: the pre hook of an agent's next command starts one (see
+// [Pre]; the session hook starts none of its own), which exits when idle.
+func WatcherAbsentBody() operation.Body {
+	return operation.Explain(
+		operation.Cause("the next agent command starts it, and it exits when idle"))
+}
+
+// WatcherSilentHeadline and WatcherSilentBody are what doctor and the view
+// say, a headline with its body, when a process holds the watcher's lock
+// (see [WatcherRuns]) but nothing answers on its socket: a watcher that is
+// starting, or one that cannot serve, whose log, which the fix shows, says
+// why; a hook moving the guard folder holds the lock for an instant too.
 const WatcherSilentHeadline = "nothing answers on the watcher's socket"
 
 // WatcherSilentBody is the cause and fix under [WatcherSilentHeadline].

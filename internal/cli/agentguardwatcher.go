@@ -33,7 +33,10 @@ type connectedMsg struct {
 }
 
 // watcherAbsent is what the view says when no watcher runs.
-var watcherAbsent = operation.Warn("The watcher is not running; the next agent command starts it")
+var watcherAbsent = operation.Warning{
+	Message: "The watcher is not running",
+	Body:    guard.WatcherAbsentBody(),
+}
 
 // watcherUnusable is what the view says when a watcher answers that cannot
 // serve it, a headline and the update that fixes it: one of a release too
