@@ -645,9 +645,11 @@ func notFolderRefusal(category, path string, info os.FileInfo) error {
 // closes it, so that no other user can add anything after that line, and
 // lets its owner read it: the ACL comes off, then chmod 700, which also gives
 // back the group bits a Linux ACL's removal sets from its group entry
-// (setfacl(1)). Then the find, which reads it after those lines, lists what
-// is not this user's, to move aside: chmod 700 typed alone would let the folder pass with
-// what another user put in it.
+// (setfacl(1)). Then the find, which reads it after those lines, prints
+// each entry in it that is not this user's and moves it aside, to its name
+// with .moved after it, without going into it (-prune): chmod 700 typed
+// alone would let the folder pass with what another user put in it. GNU and
+// BSD find both put the path in place of {} within a word.
 func othersWriteRefusal(path, headline, cause string, acl bool) error {
 	var fixes fixLines
 	if acl {
@@ -661,14 +663,10 @@ func othersWriteRefusal(path, headline, cause string, acl bool) error {
 		append(
 			fixes,
 			FixPath(path, "chmod", "700"),
-			FixText(
-				"find "+shellHomePath(
-					path,
-				)+" -not -user "+shellWord(
-					userName(uint32(os.Geteuid())),
-				),
-			),
-			FixText("move aside what it lists"),
+			FixText("find "+shellHomePath(path)+" "+shellWords([]string{
+				"-mindepth", "1", "-not", "-user", userName(uint32(os.Geteuid())), "-prune",
+				"-print", "-exec", "mv", "-n", "{}", "{}.moved", ";",
+			})),
 		),
 	)
 }
