@@ -241,6 +241,24 @@ func acquireTool(
 	}, nil
 }
 
+// closeLock gives the lock file uv leaves in the folder it installs Python
+// in mode 0600, the mode Workbench makes its own files with: uv makes it
+// 0666, whatever the umask, and a file of a tool's folder that other users
+// can change stops the tool (see [operation.CheckToolFolder]). The folder is
+// this user's, made 0700 by this install, so the file uv made there is too.
+// A missing lock is uv's to leave out.
+func closeLock(path string) error {
+	file, err := operation.OpenRegularFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	defer func() { _ = file.Close() }()
+	return file.Chmod(0o600)
+}
+
 // acquirePython installs the pinned CPython privately with uv.
 func acquirePython(
 	ctx context.Context,
@@ -279,6 +297,9 @@ func acquirePython(
 		Timeout: 10 * time.Minute,
 	})
 	if err != nil {
+		return operation.Dependency{}, err
+	}
+	if err = closeLock(filepath.Join(install, ".lock")); err != nil {
 		return operation.Dependency{}, err
 	}
 	// uv also creates a minor-version alias; select the exact acquired patch
