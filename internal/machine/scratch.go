@@ -36,9 +36,10 @@ func (p *preparation) stageNative(
 	nativeAnswers := map[string]any{}
 	maps.Copy(nativeAnswers, answers)
 	nativeAnswers["workbench_managed"] = true
-	// Setup's single private uv owner must also be usable by new user shells.
-	// Existing native shell targets expose its directory without replacing
-	// any unrelated ~/.local/bin command or introducing another installer.
+	// Setup's single private uv owner must also be usable by new user shells
+	// that have no uv of their own. The native shell targets put its folder
+	// last on the path, so a uv the user installed stays the one a shell
+	// runs, and no ~/.local/bin command is replaced.
 	if uv := dependency(p.Plan.Dependencies, "uv"); operation.Within(c.Paths.Data, uv) {
 		nativeAnswers["workbench_uv_dir"] = filepath.Dir(uv)
 	}

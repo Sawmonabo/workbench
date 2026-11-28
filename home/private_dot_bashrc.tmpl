@@ -97,8 +97,10 @@ fi
 export PATH="/usr/local/go/bin:$HOME/go/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 {{ with get . "workbench_uv_dir" -}}
-# Reuse Workbench's selected private uv owner in new interactive shells.
-export PATH={{ . | replace "'" "'\"'\"'" | printf "'%s'" }}:"$PATH"
+# Workbench's own uv, last on the path: a uv the user installed is the one a
+# shell runs, since a project may require that version, and this one only
+# where there is no other.
+export PATH="$PATH":{{ . | replace "'" "'\"'\"'" | printf "'%s'" }}
 {{ end -}}
 
 # Cargo (Rust)
