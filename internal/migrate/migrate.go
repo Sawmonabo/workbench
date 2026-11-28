@@ -224,7 +224,7 @@ func Run(ctx context.Context, l Locations, wanted []string, say func(string)) er
 			say("another migration run is moving files")
 			say("the next apply tries again")
 			if len(failed) > 0 {
-				return unfinished(failed, operation.ExitConflict)
+				return unfinished(failed)
 			}
 			return operation.Fail(
 				operation.ExitBlocked,
@@ -236,10 +236,6 @@ func Run(ctx context.Context, l Locations, wanted []string, say func(string)) er
 		findings = Check(l)
 	}
 	failed := conflicts(findings, say)
-	exit := operation.ExitBlocked
-	if len(failed) > 0 {
-		exit = operation.ExitConflict
-	}
 	if !slices.ContainsFunc(findings, due) && len(failed) == 0 && len(newer) == 0 {
 		say("nothing to migrate")
 		return nil
@@ -252,10 +248,7 @@ func Run(ctx context.Context, l Locations, wanted []string, say func(string)) er
 			return err
 		}
 		if err := runOne(ctx, l, f, say); err != nil {
-			failed = append(failed, f.ID)
-			if operation.ExitCode(err) == operation.ExitConflict {
-				exit = operation.ExitConflict
-			}
+			failed = append(failed, Refused{Finding: f, Err: err})
 		}
 	}
 	if err := ctx.Err(); err != nil {
@@ -263,7 +256,7 @@ func Run(ctx context.Context, l Locations, wanted []string, say func(string)) er
 	}
 	switch {
 	case len(failed) > 0:
-		return unfinished(failed, exit)
+		return unfinished(failed)
 	case len(newer) > 0:
 		return operation.Fail(operation.ExitBlocked, "migrate",
 			strings.Join(newer, ", ")+" "+needsNewer,
@@ -276,16 +269,16 @@ func Run(ctx context.Context, l Locations, wanted []string, say func(string)) er
 	return nil
 }
 
-// conflicts says what each migration in conflict leaves, and returns their IDs.
-func conflicts(findings []Finding, say func(string)) []string {
-	var ids []string
+// conflicts says what each migration in conflict leaves, and returns them.
+func conflicts(findings []Finding, say func(string)) []Refused {
+	var refused []Refused
 	for _, f := range findings {
 		if f.Status == Conflict {
 			say(f.ID + ": " + f.Said())
-			ids = append(ids, f.ID)
+			refused = append(refused, Refused{Finding: f})
 		}
 	}
-	return ids
+	return refused
 }
 
 // runOne runs one migration and says how it ended; the error is why it didn't
@@ -301,7 +294,9 @@ func runOne(ctx context.Context, l Locations, f Finding, say func(string)) error
 		say(f.ID + ": " + keeps(left))
 	}
 	if err != nil {
-		say(f.ID + ": " + strings.Join(strings.Fields(err.Error()), " "))
+		for _, part := range Parts(err) {
+			say(f.ID + ": " + strings.Join(strings.Fields(part.Error()), " "))
+		}
 		return err
 	}
 	say(f.ID + ": done")
@@ -311,18 +306,62 @@ func runOne(ctx context.Context, l Locations, f Finding, say func(string)) error
 	return nil
 }
 
-// unfinished is the error of a run some migrations didn't finish. A conflict
-// waits for the owner, who must deal with each file the output named as it
-// says; anything else the next apply tries again.
-func unfinished(ids []string, exit operation.Exit) error {
-	names := strings.Join(ids, ", ")
-	if exit == operation.ExitConflict {
-		return operation.Fail(exit, "conflict", names+" can't finish",
-			operation.FixText("deal with each file named above as it says"))
+// Refused is a migration a run didn't finish: Err is why, or nil for one in
+// conflict, which its finding says.
+type Refused struct {
+	Finding
+	Err error
+}
+
+// Conflict reports whether r waits for the owner: it was in conflict, or
+// its run was refused as one.
+func (r Refused) Conflict() bool {
+	return r.Err == nil || operation.ExitCode(r.Err) == operation.ExitConflict
+}
+
+// NotFinished is the error of a run some migrations didn't finish, with each
+// of them (see [Refused]). A conflict waits for the owner, who must deal
+// with each file the output named as it says, and ends the run as one
+// (exit 4); anything else the next apply tries again (exit 3).
+type NotFinished struct {
+	Refused []Refused
+	summary error
+}
+
+func (u *NotFinished) Error() string { return u.summary.Error() }
+
+func (u *NotFinished) Unwrap() error { return u.summary }
+
+func unfinished(refused []Refused) error {
+	ids := make([]string, len(refused))
+	conflict := false
+	for i, r := range refused {
+		ids[i] = r.ID
+		conflict = conflict || r.Conflict()
 	}
-	return operation.Fail(exit, "migrate", names+" didn't finish",
+	names := strings.Join(ids, ", ")
+	summary := operation.Fail(operation.ExitBlocked, "migrate", names+" didn't finish",
 		operation.Cause("the output above says why"),
 		operation.Line{Label: "next run", Text: "the next apply tries again"})
+	if conflict {
+		summary = operation.Fail(operation.ExitConflict, "conflict", names+" can't finish",
+			operation.Cause("the output above says what each leaves and how to clear it"))
+	}
+	return &NotFinished{Refused: refused, summary: summary}
+}
+
+// Parts is err as the refusals it joins (see [errors.Join]), each as it was
+// joined, or err alone.
+func Parts(err error) []error {
+	joined, ok := err.(interface{ Unwrap() []error })
+	if !ok {
+		return []error{err}
+	}
+	var parts []error
+	for _, part := range joined.Unwrap() {
+		parts = append(parts, Parts(part)...)
+	}
+	return parts
 }
 
 // needsNewer is what is said of a migration the installed binary doesn't know.

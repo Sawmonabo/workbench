@@ -2,9 +2,11 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -206,11 +208,61 @@ func (o *options) migrateApply(
 			return migrate.Run(cmd.Context(), locations, nil, say)
 		},
 	)
+	if refused, ok := errors.AsType[*migrate.NotFinished](err); ok {
+		lines, summary := refusedLines(refused)
+		result.Results = append(result.Results, lines...)
+		return result, summary
+	}
 	result.Results = append(
 		result.Results,
 		operation.Component{Name: "migrations", Status: operation.StatusOf(err)},
 	)
 	return result, err
+}
+
+// refusedLines is a line for each refusal of a migration the run didn't
+// finish, as migrate --dry-run shows one, with its headline, cause and fix
+// (one for each refusal a migration joins), and the run's error, whose cause
+// points at them.
+func refusedLines(refused *migrate.NotFinished) ([]operation.Component, error) {
+	var lines []operation.Component
+	for _, r := range refused.Refused {
+		line := operation.Component{Name: r.ID, Title: r.ID + " " + r.Title}
+		if r.Err == nil {
+			line.Status, line.Message, line.Body = operation.StatusConflict, r.Headline, r.Body
+			lines = append(lines, line)
+			continue
+		}
+		for _, part := range migrate.Parts(r.Err) {
+			// Marked as migrate --dry-run marks a refusal: blocked, or
+			// conflict where the refusal waits for the owner.
+			line.Status = operation.StatusBlocked
+			if operation.ExitCode(part) == operation.ExitConflict {
+				line.Status = operation.StatusConflict
+			}
+			line.Message, line.Body = operation.Explained(part)
+			lines = append(lines, line)
+		}
+	}
+	var marks []string
+	for _, line := range lines {
+		if !slices.Contains(marks, string(line.Status)) {
+			marks = append(marks, string(line.Status))
+		}
+	}
+	message, _ := operation.Explained(refused)
+	parts := []operation.Part{
+		operation.Cause("each migration marked " + strings.Join(marks, " or ") + " says why"),
+	}
+	if operation.ExitCode(refused) != operation.ExitConflict {
+		parts = append(parts, operation.Line{Label: "next run", Text: "the next apply tries again"})
+	}
+	return lines, operation.Fail(
+		operation.ExitCode(refused),
+		operation.Category(refused),
+		message,
+		parts...,
+	)
 }
 
 // migrateShown is the result of a run with nothing to move: "Nothing to
