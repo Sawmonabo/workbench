@@ -386,28 +386,58 @@ func unsupported(err error) bool {
 		errors.Is(err, syscall.EOPNOTSUPP) || errors.Is(err, syscall.ENOSYS)
 }
 
+// ownNameFix is the fix lines that give the file at path a name of its own
+// and keep what it holds: a copy of it beside it, under the first free name
+// (see [freeName]), then the copy moved over it. The file its other names
+// share stays theirs, as it is.
+func ownNameFix(path string) Part {
+	copied := freeName(path + ".copy")
+	return fixLines{
+		FixText("cp -p " + shellHomePath(path) + " " + shellHomePath(copied)),
+		FixText("mv " + shellHomePath(copied) + " " + shellHomePath(path)),
+	}
+}
+
+// checkPrivateFile refuses what at path is not a private file: one that is
+// not there, not a regular file, not the user's, with other hard links or
+// open to other users. A refusal of a parent folder or a link comes first
+// (see [safeParents]).
 func checkPrivateFile(path string) error {
 	if err := safeParents(path); err != nil {
 		return err
 	}
 	info, err := os.Lstat(path)
-	if err != nil || !info.Mode().IsRegular() {
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		// No fix line brings back a file that is not there: answers import
+		// reads a path the person typed, mcp-gate the env file the apply's
+		// env-files step writes, and every other caller looks for path first
+		// or has just made it.
+		return Fail(ExitInvalid, "state", display.Path(path)+" does not exist")
+	case err != nil:
+		parts := unreachable(path, false, err)
+		if parts == nil {
+			parts = []Part{Cause(causeAt(path, err))}
+		}
+		return Fail(ExitInvalid, "state", "Cannot read "+display.Path(path), parts...)
+	case !info.Mode().IsRegular():
 		return Fail(
 			ExitInvalid,
 			"state",
-			display.Path(path)+" must be an existing regular private file",
+			display.Path(path)+" is "+fileKind(info)+", not a file",
+			moveAsideFix(path),
 		)
 	}
 	if err := owned(path, info); err != nil {
 		return err
 	}
-	stat, ok := info.Sys().(*syscall.Stat_t)
-	if !ok || stat.Nlink != 1 {
+	if stat, ok := info.Sys().(*syscall.Stat_t); !ok || stat.Nlink != 1 {
 		return Fail(
 			ExitInvalid,
 			"permissions",
 			display.Path(path)+" has other hard links",
-			Cause("a private file must have exactly one"),
+			Cause("each other name for it holds what it holds too"),
+			ownNameFix(path),
 		)
 	}
 	if mode := info.Mode().Perm(); mode&0o077 != 0 {

@@ -106,14 +106,19 @@ func moveAsideFix(path string) Part { return moveFix(path, path+".moved") }
 // moveFix is the fix line that moves path to name, or, when name is taken,
 // to name with -2 and on after it, the first that nothing has.
 func moveFix(path, name string) Part {
+	return FixText("mv -n " + shellHomePath(path) + " " + shellHomePath(freeName(name)))
+}
+
+// freeName is name, or, when name is taken, name with -2 and on after it,
+// the first that nothing has.
+func freeName(name string) string {
 	free := name
 	for n := 2; ; n++ {
 		if _, err := os.Lstat(free); errors.Is(err, fs.ErrNotExist) {
-			break
+			return free
 		}
 		free = fmt.Sprintf("%s-%d", name, n)
 	}
-	return FixText("mv -n " + shellHomePath(path) + " " + shellHomePath(free))
 }
 
 // noFix is the fix of a folder whose cause no command clears: no line.
