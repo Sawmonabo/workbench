@@ -199,7 +199,7 @@ func RemoveClosedPath(path string) {
 		info.Size() != platform.BootIDLength {
 		return
 	}
-	if !ownedByUser(info) {
+	if !OwnedByUser(info) {
 		return
 	}
 	boot, err := platform.BootID()

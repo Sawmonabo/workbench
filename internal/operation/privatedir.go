@@ -204,7 +204,7 @@ func ownMode(mode os.FileMode) os.FileMode {
 // write in is refused in trustedFolder's words. A link, a file or another
 // user's folder there is left to safeParents and the checks after it.
 func safeOwnFolder(category, path string) error {
-	if info, err := os.Lstat(path); err == nil && info.IsDir() && ownedByUser(info) {
+	if info, err := os.Lstat(path); err == nil && info.IsDir() && OwnedByUser(info) {
 		if err = trustedFolder(category, path, info, -1, path); err != nil {
 			return err
 		}
@@ -422,7 +422,7 @@ func makeRefusal(path string, err error) error {
 	parts := unreachable(held, true, err)
 	switch {
 	case parts != nil:
-	case statErr == nil && info.IsDir() && ownedByUser(info) &&
+	case statErr == nil && info.IsDir() && OwnedByUser(info) &&
 		errors.Is(err, fs.ErrPermission) && info.Mode().Perm()&0o200 == 0:
 		parts = []Part{
 			Cause(fmt.Sprintf("%s has mode %04o, so you cannot write in it",
@@ -588,9 +588,9 @@ func linkRefusal(current string, info os.FileInfo) error {
 	}
 	fix := FixPath(current, "rm")
 	switch {
-	case !ownedByUser(info) && err == nil:
+	case !OwnedByUser(info) && err == nil:
 		fix = FixText("use " + shellHomePath(target) + " in its place")
-	case !ownedByUser(info):
+	case !OwnedByUser(info):
 		fix = noFix{}
 	case pointed:
 		fix = fixLines{
@@ -603,7 +603,7 @@ func linkRefusal(current string, info os.FileInfo) error {
 }
 
 func owned(path string, info os.FileInfo) error {
-	if ownedByUser(info) {
+	if OwnedByUser(info) {
 		return nil
 	}
 	stat, ok := info.Sys().(*syscall.Stat_t)
@@ -614,8 +614,8 @@ func owned(path string, info os.FileInfo) error {
 	return ownerRefusal(ExitInvalid, "permissions", path, stat.Uid, false)
 }
 
-// ownedByUser reports whether info is of a file the current user owns.
-func ownedByUser(info os.FileInfo) bool {
+// OwnedByUser reports whether info is of a file the current user owns.
+func OwnedByUser(info os.FileInfo) bool {
 	stat, ok := info.Sys().(*syscall.Stat_t)
 	return ok && int(stat.Uid) == os.Geteuid()
 }

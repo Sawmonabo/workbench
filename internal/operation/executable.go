@@ -144,7 +144,7 @@ func CheckToolFolder(root, folder string, install ...Part) error {
 		if err != nil {
 			return toolUnreadRefusal(path, entry.IsDir(), err)
 		}
-		if !ownedByUser(info) {
+		if !OwnedByUser(info) {
 			return foreignToolRefusal(folder, path, info, install)
 		}
 		if info.Mode()&os.ModeSymlink != 0 {
@@ -296,7 +296,7 @@ func toolUnreadRefusal(path string, folder bool, err error) error {
 func programRefusal(path string, info os.FileInfo) error {
 	mode := info.Mode().Perm()
 	sudo := []string{}
-	if !ownedByUser(info) {
+	if !OwnedByUser(info) {
 		sudo = []string{"sudo"}
 	}
 	switch {

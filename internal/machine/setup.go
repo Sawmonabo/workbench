@@ -140,7 +140,10 @@ func keepIdentical(target string, data []byte, mode os.FileMode) error {
 		return err
 	}
 	const bits = fs.ModePerm | fs.ModeSetuid | fs.ModeSetgid | fs.ModeSticky
-	if info.Mode()&bits == mode&bits {
+	// Another user's file keeps its mode, which only they may change: the
+	// check of the tool's folder after the install refuses it by name, with
+	// the lines that clear it (see [operation.CheckToolFolder]).
+	if info.Mode()&bits == mode&bits || !operation.OwnedByUser(info) {
 		return nil
 	}
 	return file.Chmod(mode)

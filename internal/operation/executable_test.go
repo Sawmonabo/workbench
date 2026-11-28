@@ -84,7 +84,7 @@ func TestRunsFromItsFoldersOnlyYourOwnPrograms(t *testing.T) {
 	if err := os.Symlink("/bin/sh", others); err != nil {
 		t.Fatal(err)
 	}
-	if info, err := os.Stat(others); err != nil || ownedByUser(info) {
+	if info, err := os.Stat(others); err != nil || OwnedByUser(info) {
 		t.Skip("/bin/sh is not another user's here")
 	}
 	if _, err := trustedExecutable(yours, nil, []string{data}); err != nil {
