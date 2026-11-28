@@ -1190,14 +1190,19 @@ reported with the names of the changed files and a fix that keeps the edit
 as moved aside, writes what the checkpoint holds over nothing and says so in
 its plan (`~/.gitconfig is not there`, `result revert writes it as the
 checkpoint holds it`). A changed folder gets, in this order, the command that
-takes off an ACL other than the one Workbench gave it, the `chgrp` (`sudo
-chgrp` for a group you are not in, which only root may give) and then the
-`chmod` that give back the group and mode Workbench wrote, the mode in
+takes off an ACL other than the one Workbench gave it, the `chgrp` and then
+the `chmod` that give back the group and mode Workbench wrote (`sudo chgrp`
+for a group you are not in, which only root may give, and `sudo chmod` where
+the mode holds that group's set-group-ID bit), the mode in
 five octal digits so that GNU chmod also clears a set-group-ID bit, the
 commands that take off an attribute Workbench did not give it, or gave with
 another value, and the `chflags nohidden` for a hidden flag it did not give
 (on Linux `setfacl -b`, `chgrp`, `chmod 00755`, `setfattr -x NAME`); no line
-carries an attribute's value or an ACL entry. A file or folder that holds
+carries an attribute's value or an ACL entry. A file the revert has to write
+with a group you are not in, in a folder that no longer gives a new file that
+group, stops it (`~/dest/.zshrc needs group wheel`, exit 3) with the `sudo
+chgrp GROUP FOLDER` that gives the folder its group back, and on Linux the
+`sudo chmod g+s FOLDER` too. A file or folder that holds
 what Workbench wrote but lacks an ACL, extended attributes or the hidden flag
 it gave holds nothing of yours: revert writes it as the checkpoint holds it
 and says so in its plan (`~/.config lacks its ACL and extended attributes`,

@@ -415,7 +415,12 @@ When nothing is pending:
 ```
 
 Then the apply goes on to the next script. A migration that can't finish (a
-*Conflict*, a held lock, an open ledger, an error) prints its reason, and the
+*Conflict*, a held lock, an open ledger, an error) prints its reason, with its
+cause and fix lines, in one line, since these lines are all the step prints of
+it; `workbench migrate` prints the reason's headline alone there and shows
+the cause and fix lines in the result below, whose `next run` line reads "the
+next apply tries again, once the fixes above are done" when a refusal gives
+fix lines. The
 script reports the step through `part_blocked` (the shared `effect-report.sh`
 template) with "a migration couldn't finish (the output above says why and
 what to do)". The other migrations still run, and the script ends 0, as a
