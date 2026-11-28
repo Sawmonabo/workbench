@@ -701,10 +701,10 @@ func (c Context) ownPaths() []string {
 // ValidateManaged checks a path a plan manages: nil for a target
 // [Context.ValidateTarget] accepts, and for a container, a folder above
 // Workbench's own files that [Context.ValidateContainer] accepts, with
-// container true. A folder that holds Workbench's own files is judged as a
-// container only, so its refusal is the container's, which names what is
-// wrong with it, such as a mode others can write in; any other path's is
-// the target's.
+// container true. A folder that holds Workbench's own files, one of them
+// there, is judged as a container only, so its refusal is the container's,
+// which names what is wrong with it, such as a mode others can write in;
+// any other path's is the target's.
 func (c Context) ValidateManaged(path string) (container bool, err error) {
 	targetErr := c.ValidateTarget(path)
 	if targetErr == nil {
@@ -715,7 +715,10 @@ func (c Context) ValidateManaged(path string) (container bool, err error) {
 		return true, nil
 	}
 	for _, own := range c.ownPaths() {
-		if own != "" && own != path && Within(path, own) {
+		if own == "" || own == path || !Within(path, own) {
+			continue
+		}
+		if _, statErr := os.Lstat(own); statErr == nil {
 			return false, containerErr
 		}
 	}
