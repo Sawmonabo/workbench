@@ -1250,13 +1250,16 @@ approved, sets up or writes anything, with the command that applies there as
 its fix; so does reverting a checkpoint other than the one the record names.
 
 A destination folder gone since the stop (not there, a file or a link in its
-place, or reached through a link) leaves nothing to finish: the plan of any
-apply and `doctor` say so (`the destination is not there, so none of the
-files the apply wrote is left to finish`, `result the next apply records it
-as finished and keeps its checkpoint`), `doctor` gives no command, and the
-next apply clears the record (`result ~/dest is not there, so Workbench
-recorded it as finished`). Files of the stopped apply that are not there are
-named on a line of their own (`files ~/dest/.claude, ~/dest/.claude/CLAUDE.md,
+place, or reached through a link) leaves nothing Workbench can finish: the
+plan of any apply and `doctor` say so (`the destination is not there, so none
+of the files the apply wrote is left to finish`, or, for a link, `the
+destination is a link, so Workbench cannot finish the files the apply wrote
+there`, then `result the next apply records it as finished and keeps its
+checkpoint`), `doctor` gives no command, and the next apply clears the record
+(`result ~/dest is not there, so Workbench recorded it as finished`). In a
+destination that is there, made again empty or with files removed, the files
+of the stopped apply that are not there lack nothing and are named on a line
+of their own (`files ~/dest/.claude, ~/dest/.claude/CLAUDE.md,
 ~/dest/.claude/scripts and 27 more are not there`).
 
 A setup step that fails never stops the others: Workbench runs chezmoi with

@@ -63,7 +63,9 @@ run.
   to finish, and no destination Workbench resolves is that one. Every command
   reads the record. The plan of any apply, and `doctor`, say how the
   destination is gone (`the destination is not there, so none of the files
-  the apply wrote is left to finish`) and that the next apply records it as
+  the apply wrote is left to finish`; for a link in its place or on the way
+  to it, `… so Workbench cannot finish the files the apply wrote there`) and
+  that the next apply records it as
   finished and keeps its checkpoint; the plan binds that, and the apply
   clears the record. `doctor` gives no command for it: any apply does it. A
   folder Workbench is kept from looking up, below a folder the user cannot
@@ -72,7 +74,8 @@ run.
   folder and the `chmod` or `sudo chown` that opens it.
 - A file of the interrupted apply that is not there, in a destination that is
   (made again empty, or the file removed), lacks nothing: the warning names it
-  (`files ~/dest/.zshrc and 14 more are not there`), and the next apply
+  (`files ~/dest/.claude, ~/dest/.claude/CLAUDE.md, ~/dest/.claude/scripts
+  and 27 more are not there`), and the next apply
   writes what its plan shows and records the apply as finished.
 - Finishing gives each file or folder what it lacks in place, through a
   descriptor, and leaves its content alone, whether chezmoi wrote it or

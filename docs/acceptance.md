@@ -386,7 +386,8 @@ synthetic answers.
   - With two extensions removed and the extension store blocked, the apply tried
     each one twice, reported `Mac apps and editor extensions: blocked — VS Code
     could not install foxundermoon.shell-format, timonwong.shellcheck even after
-    a second try …`, still ran Homebrew cleanup and the usage step, and exited 3.
+    a second try …` (this build prints a blocked step as `TITLE  blocked
+    REASON`), still ran Homebrew cleanup and the usage step, and exited 3.
     With the store reachable again, the next apply installed both (exit 0).
   - With the cleanup script made to exit 1 and a managed file deleted, the apply
     rewrote the file, exited 5 with `A setup step failed (chezmoi failed (exit
@@ -422,7 +423,8 @@ synthetic answers.
     to in its place). A file of the owner's at
     `~/.local/bin/gh` made an unattended apply end with exit 3 and `System
     packages: blocked — gh was not installed: ~/.local/bin/gh already exists and
-    Workbench did not make it, so it was left alone`, with the file untouched and
+    Workbench did not make it, so it was left alone` (this build prints it as
+    `System packages  blocked  …`), with the file untouched and
     everything else applied; once it was removed, the next apply installed gh
     (exit 0).
 - A failed step does not stop the others, and revert keeps folders that hold
@@ -512,7 +514,8 @@ synthetic answers.
   counted as installed. Not observed: a formula removed after the step ran
   being reinstalled by an apply.
 - AlmaLinux 10 container, first apply in a new home (Nov 17): System packages
-  ended `blocked — oh-my-posh was not installed`, its installer refusing
+  ended `blocked — oh-my-posh was not installed` (this build prints `System
+  packages  blocked  oh-my-posh was not installed`), its installer refusing
   `~/.local/bin` because the folder did not exist; a second apply installed
   it. The step creates `~/.local/bin` before it runs that installer (not
   observed in a container).
@@ -758,11 +761,11 @@ synthetic answers.
     edit's content and inode and finished the apply (exit 0); a revert of
     that checkpoint then stopped (exit 4) at the edited file with `mv -n
     ~/dest/.zshrc ~/dest/.zshrc.edited` and the revert command. From a copy
-    of the checkout that changes `.zshrc`, the apply gave `.zshrc` its
-    metadata, then refused with exit 4 (`~/dest/.zshrc changed after the plan
-    was made`, fix `plan again`, which this build prints as the apply
-    command, such as `workbench apply --destination ~/dest --local-build`);
-    the next plan and apply wrote the change.
+    of the checkout that changes `.zshrc`, the plan listed that one edit
+    beside the stopped apply's note, and one approved apply finished the
+    stopped apply and wrote the change (exit 0; observed with builds of
+    commit 1f68b9a1, on Ubuntu and AlmaLinux too); the next plan listed no
+    edit, and revert of each checkpoint exited 0.
   - `.zshrc` linking to a file in a `git init` folder under the home, and to
     a file outside the home, planned (exit 0); the apply replaced the link
     with a file and left the linked file byte for byte as it was, and revert
@@ -958,7 +961,7 @@ synthetic answers.
   its own disposable home. An ACL entry `setfacl -m u:nobody:rwx` on the
   costs state folder showed in its mode as 0770, and the import worker
   refused it (exit 2) with the `find` and `chmod 700` fix lines (this build
-  gives `setfacl -b` and `chmod 700` before the `find`). With the
+  gives the `chmod 700` before the `find`). With the
   mask taken down (`setfacl -m m::r-x`, mode 0750) the import accepted it and
   gave it 0700, leaving that entry no effective rights. At 0300, 0600, 0200
   and 0000 the import gave the folder 0700, and `agent costs status`, which
