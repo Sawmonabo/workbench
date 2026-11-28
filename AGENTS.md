@@ -72,9 +72,10 @@ Distinguish implemented code, observed checks and unqualified release targets.
   search, the config, data, state and cache folders themselves included,
   gets 0700 from every command that needs it, before anything in it is
   read and saying nothing: the one change a command that only reads, or is
-  refused, makes. `update` gives a tool file that holds exactly its pinned
-  bytes the mode it is installed with. A folder others can write in, and a tool
-  file with other bytes, stay refused and untouched; at an earlier path such
+  refused, makes. `update` gives a tool file of this user's that holds
+  exactly its pinned bytes the mode it is installed with. A folder others can
+  write in, a tool file with other bytes, and one another user owns, stay
+  refused and untouched; at an earlier path such
   a folder is neither moved nor locked. A file or link
   Workbench or chezmoi replaces with one of its kind keeps its ACL, extended
   attributes and hidden flag; a deny ACL entry stops a plan only when the system says it binds this
@@ -186,6 +187,7 @@ Distinguish implemented code, observed checks and unqualified release targets.
 | CLI flags/output | `internal/cli/` |
 | The apply steps' hidden `--probe` and `run` (`applyStep`, on `migrate` and the hidden `env-files` and `claude-mcp`) and the hidden `mcp-gate` launch gate | `internal/cli/` |
 | Context, consent, locks, subprocesses, state, checkpoints | `internal/operation/` |
+| Every fix and next line that names a Workbench command (`Context.WorkbenchFix`, `Context.ApplyFix`, `WorkbenchFix`, beside `WorkbenchCommand`, `ApplyCommand` and `ScopeApplyCommand`): the executable's own path, and an apply line with the `--destination` and `--local-build` of the run that prints it | `internal/operation/command.go` |
 | Private file writes (`ReplacePrivateFile`, and `CreatePrivateFile`, which never replaces a file), the folder swap (`MoveFolder`) with the file it leaves at the old path, and the `Exec` that `mcp-gate` replaces itself through | `internal/operation/` |
 | Native machine planning/setup/apply | `internal/machine/` |
 | Role env files (`work.env`, `personal.env`), the `env-files` and `claude-mcp` effects and the dispatch server definition | `internal/machine/` (scripts `06-env-files` and `46-claude-mcp`; shell hook in `home/private_dot_bashrc.tmpl` and `home/dot_zshrc.tmpl`; read deny rules in `home/private_dot_claude/modify_private_settings.json`) |
