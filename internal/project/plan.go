@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/Sawmonabo/workbench/internal/display"
+	"github.com/Sawmonabo/workbench/internal/machine"
 	"github.com/Sawmonabo/workbench/internal/operation"
 	"github.com/Sawmonabo/workbench/project/gopolicy"
 	"github.com/Sawmonabo/workbench/project/pythonpolicy"
@@ -109,6 +110,7 @@ func Plan(
 	if err = p.blocked(
 		"project_scope",
 		"Project ownership or requested integration needs review",
+		operation.Cause("each prerequisite the plan lists says what stops it"),
 		operation.Changed("no file"),
 	); err != nil {
 		return p, err
@@ -559,13 +561,15 @@ func (p *Proposal) finish(c operation.Context) error {
 	if len(p.native) > 0 && !hasUV {
 		p.Plan.Prerequisites = append(
 			p.Plan.Prerequisites,
-			operation.Warn("Qualified uv is required for native dependency resolution"),
+			operation.Warn(
+				"Qualified uv is required for native dependency resolution",
+				machine.InstallFix(c)...),
 		)
 	}
 	return p.blocked(
 		"prerequisites",
 		"Project prerequisites remain",
-		operation.FixText("review them and plan again"),
+		operation.Cause("each prerequisite the plan lists says what clears it"),
 	)
 }
 

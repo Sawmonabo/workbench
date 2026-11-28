@@ -48,7 +48,8 @@ func Apply(
 						operation.ExitConflict,
 						"project_conflict",
 						"The project changed while uv resolved its dependencies",
-						operation.Changed("no project file"),
+						append([]operation.Part{operation.Changed("no project file")},
+							consent.Replan...)...,
 					)
 				}
 				currentDigest := current.Plan.Digest()
