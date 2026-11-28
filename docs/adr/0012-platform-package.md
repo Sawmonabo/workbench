@@ -44,6 +44,9 @@ every caller.
   `golang.org/x/sys` and, on macOS, the netdb package of the SQLite driver's
   C library (`modernc.org/libc`), whose tables `ReleaseServiceTables` lets go
   of, never another Workbench package, so every other package may import it.
+  `go.mod` names that library at the version the driver's own `go.mod`
+  names, the one the driver is validated against, and Dependabot leaves it
+  and `modernc.org/memory` to an update of the driver.
 - **Layout.** Each subject declares every exported name once, in its file
   without a suffix (`process.go`), with one comment that states the contract
   callers rely on and how the systems differ in what they see, so callers

@@ -20,3 +20,10 @@ updates:
       minor-and-patch:
         patterns: ["*"]
         update-types: [minor, patch]
+    # modernc.org/sqlite is validated against the modernc.org/libc its own
+    # go.mod names and says to use exactly that version, so libc, and
+    # modernc.org/memory beneath it, change only when an update of the driver
+    # raises them.
+    ignore:
+      - dependency-name: modernc.org/libc
+      - dependency-name: modernc.org/memory
