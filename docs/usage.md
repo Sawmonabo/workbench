@@ -21,12 +21,14 @@ every other argument through:
 
 Installing never applies the machine; run `workbench apply` next. At a terminal
 the install ends on `✓ Installed vX` (or `· Up to date` when that release was
-already installed); piped, its last line says to run `workbench apply`. A fresh
-machine's shell does not have `~/.local/bin` on `PATH` yet, so run the first
-apply as `~/.local/bin/workbench apply`; that piped line and the other hints
-that name `workbench` give the full path until it is. The first apply writes
-the shell setup that adds it and ends by telling you to open a new terminal,
-which finds `workbench` and the tools it installed.
+already installed); piped, it ends `[WorkBench] Installed vX and its tools`,
+then `applied  nothing` and `next  workbench apply`. A fresh machine's shell
+does not have `~/.local/bin` on `PATH` yet, so run the first apply as
+`~/.local/bin/workbench apply`; that `next` line, and the other `next` lines
+and most fix lines that name `workbench`, give the full path until it is. The
+first apply writes the shell setup that adds it and ends with `shell  a new
+terminal's shell finds workbench and the other tools` and `next  open a new
+terminal`: a new terminal finds `workbench` and the tools it installed.
 
 Every install, update and apply puts Workbench's own tools in place first,
 without asking: chezmoi, uv, Python and TOML Kit, pinned by the release,
@@ -68,8 +70,9 @@ Tab completes commands, flags and their values: `--by`, `--sort`, `--tool` and
 again, `revert --checkpoint` the saved checkpoints with when each was saved,
 and a project `PATH` folders only; a flag that takes no file offers no files.
 A shell that was already open read its startup file before the apply changed
-it, so an apply that changes `~/.zshrc` or `~/.bashrc` ends by saying to open a
-new terminal or run `exec zsh` (`exec bash` on Linux). The shell startup file saves the script once per installed `workbench` in
+it, so an apply that changes `~/.zshrc` or `~/.bashrc` ends with `shell  a new
+shell or a new terminal uses the updated shell setup` and `next  exec zsh`
+(`exec bash` on Linux). The shell startup file saves the script once per installed `workbench` in
 Workbench's cache folder (`~/Library/Caches/workbench` on macOS,
 `~/.cache/workbench` on Linux; `WORKBENCH_CACHE_DIR` or an absolute
 `XDG_CACHE_HOME` moves it), private, and loads that copy, so a new shell does not run
@@ -99,11 +102,11 @@ machine that had no release), or as `✗ Update failed: NAME` in red with the
 reason under it; Ctrl-C leaves `· Update stopped`. With either output piped or
 redirected, at a terminal that reports no size, with `--json` or with
 `--non-interactive`, it prints component lines and ends with `[WorkBench]
-Installed vX and its tools; nothing was applied: run workbench apply`. When
-that release is already installed it installs no release, still completes any
-missing tool, and ends with `· Up to date`, listing only a tool it had to
-fetch, or piped `[WorkBench] vX is already installed; nothing was applied:
-run workbench apply`, so rerunning it finishes a setup that was stopped. It
+Installed vX and its tools`, then `applied  nothing` and `next  workbench
+apply`. When that release is already installed it installs no release, still
+completes any missing tool, and ends with `· Up to date`, listing only a tool
+it had to fetch, or piped `[WorkBench] vX is already installed` with the same
+two lines, so rerunning it finishes a setup that was stopped. It
 never applies the machine; run `workbench apply` next. See
 [ADR 18](adr/0018-update-draws-one-live-view.md).
 Without a VERSION, a published release only moves forward: one newer than
@@ -149,9 +152,8 @@ go-ahead, as for any update, so a coding agent can run it after a pin changes;
 each tool is checked against the digest the checkout pins before it is kept. At
 a terminal its view ends with `✓ Installed this checkout's tools`, or `· Up to
 date: this checkout's tools` when nothing was missing; piped, with `[WorkBench]
-Installed this checkout's tools; run workbench apply --local-build`, or with
-`[WorkBench] This checkout's tools are in place; run workbench apply
---local-build`. `apply` installs the
+Installed this checkout's tools` or `[WorkBench] This checkout's tools are in
+place`, each followed by `next  workbench apply --local-build`. `apply` installs the
 same tools when they are missing (at a terminal, or with `--yes`, as for any
 apply) and uses your saved answers as they are; save them with
 `answers import FILE`. `apply`, `update` and `revert` take the hidden
@@ -334,19 +336,22 @@ moves it. Wherever the guard folder is, the hooks, the watcher, `agent guard`,
 `notes/`, `killed/` and `agents/` folders and the state folder above are
 real folders (not links), yours, that neither your group nor other users can
 write in, on the machine's own file system, and refuse it otherwise in the
-same words: a folder that others can write in, by its mode or, on a Mac, by
-an ACL entry, is refused with three fix lines: the `find` that lists what is
-not yours, to move it aside, then the `chmod` that ends it:
+same words: a folder that others can write in, by its mode or by an ACL
+entry, is refused with the lines that close it first, the `chmod 700` that
+keeps anyone else from adding to it and lets you read it, then the `find` that
+lists what is not yours, to move aside:
 
 ```text
 ✗ …/notes has mode 0775
     cause  other users can write in it, so what it holds may not be Workbench's
-    fix    find …/notes -not -user NAME
+    fix    chmod 700 …/notes
+           find …/notes -not -user NAME
            move aside what it lists
-           chmod 700 …/notes
 ```
 
-An ACL entry gets `chmod -N …/notes` as its last line. An entry that
+An ACL entry is named in the headline (`…/notes has an ACL that lets other
+users write in it`) and gets `chmod -N …/notes` (`setfacl -b` on Linux)
+before the `chmod 700`. An entry that
 writes there (the hooks, the watcher, `agent guard history --keep`) sets
 a folder that others cannot write in to 0700 when it has another mode;
 the view, `agent guard history` and `agent guard logs`, which only read,
@@ -603,9 +608,10 @@ runs it says so, keeps the last rows dimmed, shows the finished commands the
 history holds and reconnects on its own; the watcher starts with the next
 agent command. Whether one runs is told from the watcher's lock, as `doctor`
 tells it: while the lock is held and nothing answers on the socket, the view
-says what `doctor` says, in one line (`Nothing answers on the watcher's
-socket: its lock is held by a watcher that is starting or cannot serve; fix:
-workbench agent guard logs.`). A command in a git worktree is labeled by its repository and
+says what `doctor` says, a headline with its cause and fix (`Nothing answers
+on the watcher's socket`, `cause  its lock is held by a watcher that is
+starting or cannot serve`, `fix  workbench agent guard logs`), and a guard
+folder it refuses is drawn the same way, as its refusal. A command in a git worktree is labeled by its repository and
 worktree (`api/feature-login`). Without a terminal on stdin and stdout, or
 with `--non-interactive`, it exits 3 with `agent guard needs a terminal` and
 the fix `workbench agent guard logs --follow`; with `--json`, which it has no output
@@ -732,7 +738,7 @@ Bitwarden. Workbench does not install the Bitwarden CLI or define a `bw` wrapper
 
 Each planned file carries a plain `title`, whether Workbench `merged` its settings into the file (your own keys are kept) or owns the whole file, its `added` and `removed` line counts, for a merged JSON or TOML file the number of `settings` that change, and a `summary`. A file Workbench owns that you edited since it last wrote it (by its last checkpoint, else chezmoi's own record of what it wrote) is marked `edited_outside`, and applying replaces your edit. The plan view also shows each file's diff (secrets masked); the diff text is for the screen only and is not in `--json` or the plan digest. For a merged JSON or TOML file whose old and new content both parse, the view lists the changed settings instead of lines (`~ hooks.SessionStart[0].hooks[0].timeout  10 → 5`, `+ … added`, `- … removed`; a list of plain values is compared as a set) and counts them as `N settings changed`, because the merge re-orders the whole file; any other file shows its line diff.
 
-Deciding once. The first approved `apply` shows the plan and saves two things in the `[effects]` table of the private `machine.toml`: the steps you turned off (`skip`, plus `select` for optional steps you turned on) and the steps it showed you something to decide about (`decided`; a step whose check found nothing to change sits on the `Already set` line, where it cannot be turned off, so it is not recorded until it has something to do). Later `apply` runs print the plan and apply your saved choices without asking, unless a step is new (not in `decided`, `skip` or `select`) and has something to do, or a file Workbench owns whole was edited outside it. Until a first approved apply has saved `decided`, no step is marked new and the first `apply` shows the plan once. Applying without asking needs a person at a terminal to read the plan on; with none (a cron job) `apply` refuses unless you pass `--approve-plan DIGEST` or `--yes`. A coding agent never counts as a person, even in a pseudo-terminal: when `CLAUDECODE=1` (Claude Code) or `CODEX_CI`, `CODEX_THREAD_ID`, `CODEX_SANDBOX` or `CODEX_SANDBOX_NETWORK_DISABLED` (Codex) is set, `apply` shows nothing to answer and refuses with `An agent runs this` and, as fix lines, the commands to type: its dry run with `--dry-run --json` and its run with `--approve-plan DIGEST`, each with the arguments and flags that pick the plan (`--local-build`, `--destination`), `--yes` and `--choose` are refused the same way (an agent applies only with `--approve-plan DIGEST`), and so are `answers ask` and the Yes or No approval of `revert` and `project` (`revert` without `--checkpoint` still lists the checkpoint IDs). A run that nobody can approve (no `--approve-plan`, no `--yes`, no person at a terminal) is refused with exit 3 before Workbench downloads its tools or saves anything. Files Workbench merges into (Claude Code settings, Codex config, VS Code settings) never count as edited outside, since Claude Code and Codex rewrite them constantly. `apply --choose` always asks. `apply --reset` forgets `skip`, `select` and `decided` for this host's steps, including a step left off the plan because it has nothing to do, and asks again with the defaults; saved choices for steps this host does not offer, such as a macOS step on Linux, are kept and ignored. A saved `select` for a step this host does not offer is shown as a plan warning and ignored; `--reset` forgets it. `--yes` never asks. `--choose`, `--reset` or `--approve-plan` with `--yes` is refused (`--reset` forgets what you turned off, so `--yes` would turn it all back on unasked, and `--approve-plan` already approves), and `--choose` needs a terminal (exit 3 without one; with `--json` or `--non-interactive` it is an invalid combination, exit 2). An isolated `--destination` never saves choices, so each interactive apply there asks. `--dry-run` never saves. Steps are gated one by one: a shared script with one step off still runs its other sections. On macOS that covers Mac apps and editor extensions and Work tools (the work editor extension); on Linux and WSL, EPEL and System packages (on AlmaLinux), and VS Code extensions and Work tools (the work editor extension); on WSL also Windows setup with WSL networking, default distribution and Windows PATH, and Windows setup with Terminal settings, PowerShell profile and Windows fonts.
+Deciding once. The first approved `apply` shows the plan and saves two things in the `[effects]` table of the private `machine.toml`: the steps you turned off (`skip`, plus `select` for optional steps you turned on) and the steps it showed you something to decide about (`decided`; a step whose check found nothing to change sits on the `Already set` line, where it cannot be turned off, so it is not recorded until it has something to do). Later `apply` runs print the plan and apply your saved choices without asking, unless a step is new (not in `decided`, `skip` or `select`) and has something to do, or a file Workbench owns whole was edited outside it. Until a first approved apply has saved `decided`, no step is marked new and the first `apply` shows the plan once. Applying without asking needs a person at a terminal to read the plan on; with none (a cron job) `apply` refuses unless you pass `--approve-plan DIGEST` or `--yes`. A coding agent never counts as a person, even in a pseudo-terminal: when `CLAUDECODE=1` (Claude Code) or `CODEX_CI`, `CODEX_THREAD_ID`, `CODEX_SANDBOX` or `CODEX_SANDBOX_NETWORK_DISABLED` (Codex) is set, `apply` shows nothing to answer and refuses with `An agent runs this` and, as fix lines, the commands to type: its dry run with `--dry-run --json` and its run with `--approve-plan DIGEST`, each with the arguments and flags that pick the plan (`--local-build`, `--destination`), `--yes` and `--choose` are refused the same way (an agent applies only with `--approve-plan DIGEST`), and so is the Yes or No approval of `revert` and `project` (`revert` without `--checkpoint` still lists the checkpoint IDs); `answers ask`, which takes no `--approve-plan`, is refused with the cause `only a person at a terminal answers the machine questions` and its own command as the fix line, for a person to type (`workbench answers ask machine_role`). A run that nobody can approve (no `--approve-plan`, no `--yes`, no person at a terminal) is refused with exit 3 before Workbench downloads its tools or saves anything. Files Workbench merges into (Claude Code settings, Codex config, VS Code settings) never count as edited outside, since Claude Code and Codex rewrite them constantly. `apply --choose` always asks. `apply --reset` forgets `skip`, `select` and `decided` for this host's steps, including a step left off the plan because it has nothing to do, and asks again with the defaults; saved choices for steps this host does not offer, such as a macOS step on Linux, are kept and ignored. A saved `select` for a step this host does not offer is shown as a plan warning and ignored; `--reset` forgets it. `--yes` never asks. `--choose`, `--reset` or `--approve-plan` with `--yes` is refused (`--reset` forgets what you turned off, so `--yes` would turn it all back on unasked, and `--approve-plan` already approves), and `--choose` needs a terminal (exit 3 without one; with `--json` or `--non-interactive` it is an invalid combination, exit 2). An isolated `--destination` never saves choices, so each interactive apply there asks. `--dry-run` never saves. Steps are gated one by one: a shared script with one step off still runs its other sections. On macOS that covers Mac apps and editor extensions and Work tools (the work editor extension); on Linux and WSL, EPEL and System packages (on AlmaLinux), and VS Code extensions and Work tools (the work editor extension); on WSL also Windows setup with WSL networking, default distribution and Windows PATH, and Windows setup with Terminal settings, PowerShell profile and Windows fonts.
 
 What the plan shows. One view serves the interactive list and `--dry-run`: a header with counts (files, steps that will run, new to decide), the files, then `Will run`, `Off` (steps you turned off), `Optional` and a faint `Already set` line, names only, for steps whose check found nothing to change (the cursor can rest on one to read what is already in place, but it cannot be turned off). Each step is its plain name with faint text under it, wrapped to the terminal's width and never cut: what its check found to do on this machine (`install nvm`), or what the step does when the check found nothing. A step you turned off says `skipped: install nvm`, since this apply does not do it; an optional step that is not ticked keeps the line saying what it does. The cursor row opens a detail panel (what it does, what it would do on this machine now, what it changes, who it runs as, how to undo it). A file's diff and a merged file's settings list have these masked: known secrets Workbench holds; the value of a key whose name contains token, secret, password, passwd, passphrase, api key, access key, private key, credential or authorization, or ends in key, pat, auth, cookie, session, pass or pwd (`DB_PASS`, `MYSQL_PWD`), judged on the key's last name however long the path, and everything under a table named that way; a `Bearer` value; the value after a command-line flag named like that (`--token x`, `--db-pass x`), and after `-p` or `-P` unless it is a path or variable (`mkdir -p ~/x` stays), with `-psecret` attached only on a line naming mysql, mariadb, sshpass or mongo; the password in `https://user:password@host`, and a key of 16 or more characters used as the user (a Sentry DSN); a Slack, Discord, Microsoft Teams or Zapier webhook path or any `/webhook/` path; a URL query value named like a credential (`?client_secret=`, `&sig=`); and token shapes (GitHub, GitLab, OpenAI, AWS, Slack, JWT, 40 or more hex characters, a 40 or more character letters-and-digits run). Other values are shown as they are, so a credential with none of these shapes under an ordinary key name is not masked. The diff is printed only at a terminal: never to a pipe or a file, not even with `--verbose`. A step that cannot apply on this host, such as EPEL on Ubuntu, is not listed. A step that runs from a script chezmoi reruns when it changes is listed again on the first apply after a release changes that script (the language runtimes, command-line tools and tmux plugin steps, for one), even when nothing else is new. Steps that always run with the files, such as AI safety settings, show without a box. Keys: up and down move, space turns a step on or off, enter opens the detail (a file's diff, full screen; `q` or esc to return), `a` applies, `q` or ctrl+c quits with nothing applied; a mouse click selects a row and clicking the selected row toggles it. Closing the list prints its final frame once. A saved plan run without a prompt prints a compact view headed `Applying your saved choices`. When the checked steps will need the Mac password, a line under the header says so and why (`Applying at a terminal asks for your Mac password once, before it starts, to install Homebrew.`, or, where sudo uses Touch ID, `Applying at a terminal asks for Touch ID (your Mac password where Touch ID cannot be used) before it starts, to install Homebrew.`); it follows the boxes. Add `--verbose` to see each row's detail panel and the recovery limits.
 
@@ -742,7 +748,7 @@ Ticking a step is the approval: scripts Workbench runs during apply never stop t
 
 On WSL, Windows setup is an optional step: it starts off, and ticking it is remembered. It does not include Windows Terminal settings, the PowerShell profile or Windows fonts. Those three are separate optional steps under `Optional`, off until you tick each one, and ticking Windows setup ticks none of them. A part you tick installs what it needs itself. The other Windows steps (default distribution, PATH) and kernel tuning (swapping) are optional too. The default distribution step (`default-distro`, "Open new terminals in NAME") makes this distribution the one plain `wsl` opens and, when Windows Terminal has more than one WSL profile, the one new Terminal tabs open, by setting only `defaultProfile` in Terminal's `settings.json` (comments and layout kept, a copy saved beside it); it is asked only when there is a choice, so with one distribution that `wsl` already opens its line reads `default-distro: = NAME is your only distribution` and Terminal's own default stays, while Docker Desktop left as `wsl`'s default is asked about even with one distribution of your own. (see [WSL](wsl.md)). WSL networking is the one Windows step that starts on; it keeps your other `.wslconfig` settings and saves a copy of the file first. On a Mac, Touch ID for sudo is an optional step (`touch-id-sudo`): off until you tick it, it turns on Touch ID for `sudo` in every terminal, not only Workbench's, by writing `/etc/pam.d/sudo_local`, and does nothing when Touch ID for sudo is already on (the check then shows it on the `Already set` line). On Linux outside WSL the one optional step is Rust build cache (`mbx`, below). On AlmaLinux, and wherever the package manager is dnf, the EPEL step (`epel`) is listed beside System packages and is on by default like it: it installs `epel-release`, which turns on the package source bat, fd, ripgrep, htop and ShellCheck come from, and changes no other repository (`epel: turn on EPEL (uses sudo)`, or `epel: = EPEL is on`; undo with `sudo dnf remove epel-release`; see [Linux](linux.md)). Unattended runs see the same selection through `--dry-run --json`.
 
-Rust build cache (`mbx`) is an optional step, off until you tick it, on every system mbx publishes a build for: macOS on Apple silicon and Linux (WSL included) on amd64 and arm64. An Intel Mac does not list it, and `workbench doctor` says why on its `mbx` line (`mbx publishes no Intel Mac build, so the Rust build cache step is not offered`). [mbx](https://github.com/jdx/mr-boxington) is a shared Rust compile cache and scheduler: a crate compiled in one checkout is reused by every other checkout with the same sources, and parallel builds on the machine share one CPU and memory budget. The step downloads the mbx release `[mbx]` in `versions.toml` pins (the same version in latest mode), checks the archive against its pinned SHA-256 before unpacking it, and puts `mbx` in `~/.local/bin` (an mbx there at the pin or newer is kept, a link there is never replaced). It then runs `mbx setup`, which never prompts or picks a mise scope here: it writes mbx's Cargo shim and the check command in rust-analyzer's user `rust-analyzer.toml` (`~/.config/rust-analyzer/rust-analyzer.toml` on Linux), unless that file already has check settings. Your shell files put the shim folder (`~/.local/share/mbx/bin` on Linux, `~/Library/Application Support/mbx/bin` on a Mac) ahead of rustup's `cargo`, so plain `cargo` in a new shell runs through mbx; `command -v cargo` shows which one runs, and in a coding agent ask the agent to run it, since an agent may not read your shell files. The project's `rust-toolchain.toml` still picks the compiler. The machine's budget is worked out when the step runs: `scheduler.memory` is 60% of this machine's installed memory in whole GiB, rounded down (none under 2 GiB, where mbx's own default stays), and `scheduler.reserve_cpus` is 2 cores left for your editor and agents (`memory_percent` and `reserve_cpus` in `[mbx]`). Each is written into mbx's own config file (`~/.config/mbx/config.toml` on Linux, `~/Library/Application Support/mbx/config.toml` on a Mac) only when that file does not set it yet, so a value you set stays: change the budget with `mbx settings set scheduler.memory 24GiB` or `mbx settings set scheduler.reserve_cpus 4`, and Workbench leaves it alone from then on. The step runs without your `XDG_*` variables, so on Linux it always uses `~/.config/mbx` and `~/.local/share/mbx`, and the bash lines look for the shim there: with `XDG_CONFIG_HOME` or `XDG_DATA_HOME` set elsewhere, the mbx your shell runs does not read that budget. A project's `.mbx.toml` still wins over both, and an `MBX_*` variable over everything; Workbench sets none. A config file that is not valid TOML blocks the step with that reason and is not changed. The check reads only what `mbx --version` and `mbx setup --status` report and the config file: `mbx: install mbx 1.30.0 into ~/.local/bin; run mbx setup; set mbx's build budget: scheduler.memory 9GiB (60% of memory), scheduler.reserve_cpus 2`. Once it is done the step is not listed and its script does not run; it is listed again when mbx is missing or older than the pin, its setup is not current or a budget key is gone. Unticking it removes nothing. `apply --reset` forgets the tick even while the step is not listed, so when it has work again it is listed off and marked new, and `apply` asks. To undo it, run `mbx setup --uninstall`, then delete `~/.local/bin/mbx` and the shim folder; while that folder holds the shim, plain `cargo` runs it.
+Rust build cache (`mbx`) is an optional step, off until you tick it, on every system mbx publishes a build for: macOS on Apple silicon and Linux (WSL included) on amd64 and arm64. An Intel Mac does not list it, and `workbench doctor` says why on its `mbx` line (`the Rust build cache step is not offered`, with the cause `mbx publishes no Intel Mac build`). [mbx](https://github.com/jdx/mr-boxington) is a shared Rust compile cache and scheduler: a crate compiled in one checkout is reused by every other checkout with the same sources, and parallel builds on the machine share one CPU and memory budget. The step downloads the mbx release `[mbx]` in `versions.toml` pins (the same version in latest mode), checks the archive against its pinned SHA-256 before unpacking it, and puts `mbx` in `~/.local/bin` (an mbx there at the pin or newer is kept, a link there is never replaced). It then runs `mbx setup`, which never prompts or picks a mise scope here: it writes mbx's Cargo shim and the check command in rust-analyzer's user `rust-analyzer.toml` (`~/.config/rust-analyzer/rust-analyzer.toml` on Linux), unless that file already has check settings. Your shell files put the shim folder (`~/.local/share/mbx/bin` on Linux, `~/Library/Application Support/mbx/bin` on a Mac) ahead of rustup's `cargo`, so plain `cargo` in a new shell runs through mbx; `command -v cargo` shows which one runs, and in a coding agent ask the agent to run it, since an agent may not read your shell files. The project's `rust-toolchain.toml` still picks the compiler. The machine's budget is worked out when the step runs: `scheduler.memory` is 60% of this machine's installed memory in whole GiB, rounded down (none under 2 GiB, where mbx's own default stays), and `scheduler.reserve_cpus` is 2 cores left for your editor and agents (`memory_percent` and `reserve_cpus` in `[mbx]`). Each is written into mbx's own config file (`~/.config/mbx/config.toml` on Linux, `~/Library/Application Support/mbx/config.toml` on a Mac) only when that file does not set it yet, so a value you set stays: change the budget with `mbx settings set scheduler.memory 24GiB` or `mbx settings set scheduler.reserve_cpus 4`, and Workbench leaves it alone from then on. The step runs without your `XDG_*` variables, so on Linux it always uses `~/.config/mbx` and `~/.local/share/mbx`, and the bash lines look for the shim there: with `XDG_CONFIG_HOME` or `XDG_DATA_HOME` set elsewhere, the mbx your shell runs does not read that budget. A project's `.mbx.toml` still wins over both, and an `MBX_*` variable over everything; Workbench sets none. A config file that is not valid TOML blocks the step with that reason and is not changed. The check reads only what `mbx --version` and `mbx setup --status` report and the config file: `mbx: install mbx 1.30.0 into ~/.local/bin; run mbx setup; set mbx's build budget: scheduler.memory 9GiB (60% of memory), scheduler.reserve_cpus 2`. Once it is done the step is not listed and its script does not run; it is listed again when mbx is missing or older than the pin, its setup is not current or a budget key is gone. Unticking it removes nothing. `apply --reset` forgets the tick even while the step is not listed, so when it has work again it is listed off and marked new, and `apply` asks. To undo it, run `mbx setup --uninstall`, then delete `~/.local/bin/mbx` and the shim folder; while that folder holds the shim, plain `cargo` runs it.
 
 On Linux and WSL, System packages (`linux-packages`) installs bat, fd, jq, ripgrep, htop, tree, ShellCheck and tmux from apt (Ubuntu) or dnf (AlmaLinux), only the ones whose command is missing, and gh, golangci-lint, lefthook and gitleaks as release binaries in `~/.local/bin`; golangci-lint, lefthook and gitleaks are the versions `[linux_binaries]` in `versions.toml` pins (the latest releases in latest mode), each checked against its release's checksums. In pinned mode one already in `~/.local/bin` that reports another version than its pin is replaced by the pinned release, which the plan shows as `golangci-lint 2.14.0 → 2.15.0`; in latest mode it is kept, and gh, which has no pin, is kept in both modes. Command-line tools (`global-tools`) adds gofumpt and govulncheck with `go install`, at the `[linux_go_tools]` versions (the latest in latest mode). On every system each run of that step also sets the global npm, uv, cargo and Go tools that are installed, other than Codex and Claude Code, to their pins in pinned mode and to the latest in latest mode. On every system apply writes `~/.gitconfig` with `push.autoSetupRemote`, `fetch.prune` and `rerere.enabled` on and `merge.conflictStyle` set to `zdiff3` (`diff3` on Ubuntu 22.04, whose Git 2.34 does not know `zdiff3`), and adds `.DS_Store`, `__pycache__/`, `/tmp/` (a `tmp/` folder at a repository's root), `.agents/tmp/`, `.worktrees/`, `.claude/worktrees/`, `.claude/tmp/` (where Claude Code keeps its plans), `.tickets/`, `.claude/settings.local.json` and `CLAUDE.local.md` to Git's global ignore file, `~/.config/git/ignore`, which Git reads in every repository, keeping every line already in it and adding only the entries it lacks; a line that differs only by a trailing `/` or a leading `**/` (the form Claude Code writes) counts as the entry. The instructions Workbench installs for Claude Code (`~/.claude/CLAUDE.md`) and Codex (`~/.codex/AGENTS.md`) tell each agent to create git worktrees in the project's `.worktrees/` folder, adding the folder when it is missing, unless told otherwise.
 
@@ -826,7 +832,9 @@ release or the saved selection changed since, `--approve-plan` exits 4 with
 downloads and installs nothing, rewrites no file and changes no folder's mode,
 but for a folder of Workbench's own files that you cannot read or search, which
 gets 0700 so the plan can be read.
-Its fix lines, like those of a run nobody approved, are the two commands to type
+Its fix lines, like those of a run nobody approved (`Nothing approved this
+plan`), of a coding agent's run (`An agent runs this`) and of a prompt with no
+terminal to ask at (`No terminal is available`), are the two commands to type
 for a new plan, the dry run and then the approval with the digest it prints,
 each with the same arguments and the flags that pick the plan, such as
 `--local-build` and `--destination`. `--approve-plan` is listed in `--help`. From a checkout, add
@@ -857,6 +865,17 @@ and reported:
     kept  the file as it is
 ```
 
+Before it runs a tool, Workbench also reads the whole folder of its version
+(`tools/NAME/VERSION` in its data folder), since a tool runs what lies beside
+its program, such as python3's library. A file or folder there of another
+user's (`… belongs to nobody, not to you`), or a file others can change while
+they can reach it, stops the tool (exit 3) with the move of the whole folder
+aside, such as `mv -n ~/.local/share/workbench/tools/uv/0.13.7
+~/.local/share/workbench/tools/uv/0.13.7.moved`, and the command that installs
+it again. What others can change but cannot reach gets `chmod -R go-w` on the
+folder, after `chmod -R -N` on a Mac (`setfacl -R -b` on Linux) for an ACL
+entry. A folder of it you cannot read or search gets 0700.
+
 `apply` and `update` ask nothing about installing Workbench and its pinned
 tools: running the command is the go-ahead, they change only Workbench's own
 files (on a Mac, `apply` also refreshes Homebrew's package list, below), and
@@ -878,7 +897,9 @@ done) in color (`update` draws its own view instead, above), and a successful
 run ends with a green `[WorkBench]` line
 saying what it achieved, for example
 `[WorkBench] Applied: 3 files, 4 steps; 1 skipped`, or, when the files match and no effect is checked,
-`[WorkBench] Nothing to apply; this machine already matches`.
+`[WorkBench] Nothing to apply; this machine already matches`, then, four
+spaces in, any line it adds and the `next` line, what to type next (for
+example `next  workbench apply` after `answers import`).
 Plans already shown at a prompt are not repeated; `answers import`, `project apply`
 and `project revert` with `--approve-plan` show no prompt, so their result keeps
 the plan. Piped output, and `NO_COLOR`,
@@ -993,23 +1014,26 @@ matches, and `brew-maintenance` runs `brew update` at the end of an apply that
 did not refresh at its start.
 
 `--json` produces one versioned object with `schema_version`, `command`, `status`,
-`results`, `warnings`, `errors`, and applicable `operation_id`/`plan_digest`. A
+`results`, `warnings`, `errors`, and applicable `operation_id`/`plan_digest`,
+and for a successful run its `summary` with the lines under it. A
 result, warning or error holds its headline as `message`, and, when it has them,
-its labeled lines as `lines` (`label` and `text`) and the commands that fix it as
-`fix`; the text view prints the same headline with those lines under it, the fix
-last.
+its labeled lines as `lines` (`label` and `text`), the commands that fix it as
+`fix` and what to type next as `next`; the text view prints the same headline
+with those lines under it, the fix and next lines last.
 Human results use stdout and diagnostics stderr; help, completion and the
 `--version` flag remain text. Exit codes: 0 complete/unchanged, 1 check/execution failure, 2 invalid input
 or state, 3 blocked prerequisites/support/consent, 4 conflict, 5 partial mutation,
 130 interruption. Requested skipped work is not complete. Exit 3 covers every
 consent refusal (an agent, no terminal, nothing approved, `--choose` without a
 terminal); exit 2 covers flags that contradict each other and an invalid command,
-flag or argument, whose cause names the reason, for example:
+flag or argument, whose cause names the reason and whose fix is the help of the
+command given (`~/.local/bin/workbench` while that folder is not on `PATH`),
+for example `workbench migrate --bogus`:
 
 ```text
 ✗ Invalid command, flags or arguments
     cause  unknown flag: --bogus
-    fix    workbench --help
+    fix    workbench migrate --help
 ```
 
 A signal that stops Workbench (SIGINT, SIGTERM, or SIGHUP when the terminal closes)
@@ -1065,7 +1089,9 @@ resolver arrangements may remain blocked rather than execute unexpectedly.
 A Go module gets a `.golangci.yml` (the standard linters plus errorlint,
 modernize, revive and unparam, formatted with gofumpt) only when no
 golangci-lint configuration exists at it or above it in the repository; an existing one is kept byte for
-byte and named in the plan, with a `golangci-lint migrate` note for a v1 file.
+byte and named in the plan, with a warning for a v1 file (`golangci-lint v2
+refuses the v1 config PATH`) whose fix line is `golangci-lint migrate -c` and
+the file's path.
 Its `.workbench.toml` records `policies = ["go-v1"]`. A `go.work` at or above
 the module blocks the Go plan, and so does selecting a folder whose only
 `go.mod` is below it; select the module folder. Go planning runs no Go command
@@ -1120,7 +1146,9 @@ dependency-file check per language (Go `golangci-lint fmt --diff`,
 `ruff check`, `uv lock --check`) and one gitleaks scan of the staged changes,
 and before each push the tests (`go test`, `cargo test`, and `pytest` only when
 the dev group lists it). It never runs `lefthook install`; run that once per
-clone. `--dependabot` writes `.github/dependabot.yml` with weekly `gomod`,
+clone: the apply's summary ends `hooks  lefthook install turns on the Git hooks
+in DIR/lefthook.yml, once per clone` and `next  cd DIR && lefthook install`.
+`--dependabot` writes `.github/dependabot.yml` with weekly `gomod`,
 `cargo` or `uv` and `github-actions` entries at `/`, each grouping its minor
 and patch updates into one pull request, and
 `.github/workflows/dependabot-auto-merge.yml`, which turns on GitHub
@@ -1157,12 +1185,18 @@ reported with the names of the changed files and a fix that keeps the edit
 (`.edited`, or `.edited-2` and on), and revert takes a file that is not there
 as moved aside, writes what the checkpoint holds over nothing and says so in
 its plan (`~/.gitconfig is not there`, `result revert writes it as the
-checkpoint holds it`). A changed folder gets the `chmod` and `chgrp` that give
-back the mode, group and hidden flag Workbench wrote, after the commands that
-take off an ACL Workbench did not give it and before those that take off such
-an attribute (on Linux `setfacl -b`, then `chmod 0755` and `chgrp`, then
-`setfattr -x NAME`); a folder that lacks an attribute or ACL Workbench gave it keeps
-`undo those changes`, since no command gives one back without its value. Keep the reported checkpoint ID; do
+checkpoint holds it`). A changed folder gets, in this order, the command that
+takes off an ACL other than the one Workbench gave it, the `chgrp` and then
+the `chmod` that give back the group and mode Workbench wrote, the mode in
+five octal digits so that GNU chmod also clears a set-group-ID bit, the
+commands that take off an attribute Workbench did not give it, or gave with
+another value, and the `chflags nohidden` for a hidden flag it did not give
+(on Linux `setfacl -b`, `chgrp`, `chmod 00755`, `setfattr -x NAME`); no line
+carries an attribute's value or an ACL entry. A file or folder that holds
+what Workbench wrote but lacks an ACL, extended attributes or the hidden flag
+it gave holds nothing of yours: revert writes it as the checkpoint holds it
+and says so in its plan (`~/.config lacks its ACL and extended attributes`,
+`result revert writes it as the checkpoint holds it`). Keep the reported checkpoint ID; do
 not delete state to bypass a failure. A
 folder the apply created that now holds files Workbench did not write, such as
 `~/.config/tmux` with the tmux plugins a later step installed, stays with those
@@ -1192,19 +1226,36 @@ Before it writes anything, the apply removes the temporary files the stopped
 run staged beside its targets, each named `.workbench-` with that run's ID and
 the target's number, and only when it is that run's: your own regular file with
 one link, or a link where the target is one, at exactly that name. Then it
-gives each file what it lacks, on the file itself, and leaves its content
-alone, so a file edited after the stop keeps the edit; what a file holds of
-that metadata with another value stays. The
+gives each file or folder what it lacks on the file itself, and a link through
+the link itself, and leaves its content alone, so a file edited after the stop
+keeps the edit; what a file holds of that metadata with another value stays.
+A file of mode 0444 that lacks an extended attribute is written anew with its
+content as it is, so it is never writable for a moment, and when its folder
+does not let you add files to it the apply is refused with `chmod u+w` on that
+folder (`Cannot give ~/sub/.zshrc its extended attributes`). The
 result names those files (`Apply … did not finish earlier`, then `result
-Workbench finished it` and `changed ~/.zshrc …`). Then the record is cleared,
+Workbench finished it` and `changed ~/.zshrc …`, or `result Workbench recorded
+it as finished` when nothing needed giving). Then the record is cleared,
 including when the plan changes no files because they already match, or the
 new apply's record replaces it. The stopped checkpoint keeps its images and
 stays revertable. A file whose group you may not give it, since you are not a
 member of that group, stops the plan with exit 5, which names every such file
 and gives each its own fix line (`~/.zshrc lacks its group wheel`, fix `sudo
-chgrp wheel ~/.zshrc`). An unfinished apply of another
-destination blocks, with the command that applies there, and so does reverting
-a checkpoint other than the one the record names.
+chgrp wheel ~/.zshrc`). An unfinished apply of another destination stops the
+plan (exit 3, cause `it must finish before another apply or revert`), so
+`--dry-run` lists it as a prerequisite and an apply is refused before it is
+approved, sets up or writes anything, with the command that applies there as
+its fix; so does reverting a checkpoint other than the one the record names.
+
+A destination folder gone since the stop (not there, a file or a link in its
+place, or reached through a link) leaves nothing to finish: the plan of any
+apply and `doctor` say so (`the destination is not there, so none of the
+files the apply wrote is left to finish`, `result the next apply records it
+as finished and keeps its checkpoint`), `doctor` gives no command, and the
+next apply clears the record (`result ~/dest is not there, so Workbench
+recorded it as finished`). Files of the stopped apply that are not there are
+named on a line of their own (`files ~/dest/.claude, ~/dest/.claude/CLAUDE.md,
+~/dest/.claude/scripts and 27 more are not there`).
 
 A setup step that fails never stops the others: Workbench runs chezmoi with
 `--keep-going`, so every other step still runs. A step names what it could not
@@ -1290,8 +1341,11 @@ A target Workbench cannot read, or a folder on the way to one it cannot open
 or search, stops the plan with what keeps it out: a mode that keeps you out,
 such as `~/.config has mode 0600, so you cannot search it` with the fix
 `chmod u+rwx ~/.config` (`chmod u+r` for a file), another user owning it,
-with `sudo chown`, or a file where a folder belongs, with `move ~/.config
-aside`.
+with `sudo chown`, on a Mac an ACL entry that denies you reading or searching
+it (`an ACL entry of ~/.config denies you searching it`), with the `chmod
+'-a#'` that removes it (`chmod '-a#' 0 ~/.config`), or a file where a folder
+belongs (`~/.config is a file, not a folder`), with `mv -n ~/.config
+~/.config.moved`.
 
 Where a link at a target points is not checked: Workbench and chezmoi replace
 or remove the link itself and never write through it, so `~/.zshrc` may link
@@ -1299,7 +1353,11 @@ into a dotfiles checkout or outside the home, and the linked file stays as it
 is. A link into Workbench's own files (its source, its config, data, state and
 cache folders, or its entry point) stops the plan with the fix `move it
 aside`; a link among the folders above a target, which could send a write
-elsewhere, stops it too. A link Workbench cannot read, such as one whose ACL
+elsewhere, stops it too (`~/dest/.codex is a link`, with the cause `Workbench
+writes only in real folders, not where a link points`), with the lines that
+put the folder it points to in its place, `rm` of the link and then `mv -n` of
+that folder to its path (`rm ~/dest/.codex`, `mv -n ~/realcodex
+~/dest/.codex`), or `rm` alone for a link to no folder. A link Workbench cannot read, such as one whose ACL
 denies its owner reading it, stops it with the same fix: `chmod -h` cannot
 change such a link, and `mv` can move it.
 
@@ -1320,7 +1378,8 @@ revert.
 
 Each scope retains the 20 most recent forward checkpoints plus their paired
 recovery records. At the limit, the plan lists removal of the oldest settled
-checkpoint as a fixed step, `checkpoint-retention`, so your approval covers it.
+checkpoint (complete, failed before it changed a file, or one whose apply
+stopped before it started writing) as a fixed step, `checkpoint-retention`, so your approval covers it.
 When none is settled, it names the oldest running, partial or unknown checkpoint
 once a newer checkpoint exists, and the plan says "superseded incomplete"; the
 checkpoint the recorded unfinished apply names is never removed. Applies that
@@ -1365,6 +1424,22 @@ group add or delete in it stops Workbench too, with the `chmod -a#` that
 removes that one entry; deny entries, such as the `deny delete` macOS puts on
 your home folder, never do.
 
+A folder above Workbench's own that it cannot look up stops the command with
+what keeps it out, as for a target: `Cannot read the folder
+~/.config/workbench`, with the cause `~/.config has mode 0000, so you cannot
+search it` and the fix `chmod u+rwx ~/.config`; one it cannot make its folder
+in gets `Cannot make the folder ~/ro/state`, with the cause `~/ro has mode
+0555, so you cannot write in it` and the fix `chmod u+rwx ~/ro`. On a Mac,
+`~/Library/Application Support/workbench`, which holds the default runtime
+folders, is one of Workbench's own: one you cannot read or search gets 0700.
+An own folder whose mode a flag keeps is named with the flag and the command
+that clears it (`~/.local/state/workbench/agent has the flag i`, with the
+cause `Workbench cannot give it mode 0700 while it has that flag, which only
+root can clear` and the fix `sudo chattr -i ~/.local/state/workbench/agent`;
+`chflags nouchg` on a Mac), and one on a file system mounted read-only
+(`Cannot give … mode 0700`) says that only its administrator can change that,
+with no line to type.
+
 Activation is journaled, not a multi-file atomic transaction. An interrupted
 entry-point/state switch fails closed while retaining the prior runtime. Rerun
 `update` for the same release; do not manually edit the active-release record.
@@ -1374,7 +1449,9 @@ active release; a plain file there is kept, and the refusal says to move it
 aside first.
 An active release whose folder lost its `release.json` is repaired by
 installing another release, then this one again: `update` keeps the active
-release's own folder as it is.
+release's own folder as it is. The refusal (`The active release has no
+release.json`) gives `workbench update --list`, which lists the releases to
+pick from, and then `install another release, then this one again`.
 Existing processes retain their inherited environment: Workbench never injects
 PATH changes into running terminals or AI sessions. A private tool or TOML Kit
 file is written to a `.NAME.partial` file beside its final path and linked into
