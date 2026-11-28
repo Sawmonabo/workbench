@@ -883,6 +883,72 @@ synthetic answers.
   one, and the approved apply and the apply at a terminal exited 0. (target;
   the fallback and the later apply past an incomplete checkpoint are not yet
   observed)
+- On November 28, 2026, with builds of commit 1f68b9a1 by Go 1.27.4 and
+  1.26.8, on macOS 27.2 arm64 in a disposable home and in privileged Ubuntu
+  24.04.5 and AlmaLinux 10.3 containers (kernel 7.0.14-linuxkit, arm64, no
+  network): an apply killed when chezmoi replaced `~/dest/.zshrc`
+  (`~/dest/.bashrc` on Linux) left a record that `apply --dry-run`, its
+  `--json` and `doctor` showed as `Apply … to ~/dest did not finish`, naming
+  each file and what it lacked; a dry run approved before an edit, or before
+  the record went, then exited 4. The next apply removed the run's staged
+  `.workbench-<operation>-<index>` file, gave each file its group, ACL,
+  attribute and hidden flag in place, kept an in-place edit's content and
+  inode, and cleared the record. In a set-group-ID destination the apply
+  made its folders with the bit and the group, and revert put them back. A
+  revert refused a file changed since its apply with `mv -n FILE
+  FILE.edited` and the revert command, and a changed folder with the lines
+  that take off its ACL, give back its group and mode and take off its
+  attributes and hidden flag (`chmod -N` or `setfacl -b`, `chgrp`, `chmod`,
+  `xattr -d` or `setfattr -x`, `chflags nohidden`); each line, typed as
+  shown, ran, and the revert restored the earlier files with their metadata
+  and kept the edit aside. On Linux, files whose group the user had left were
+  named in one refusal with a `sudo chgrp` line each (typed as root, the
+  containers having no sudo). (target; the SELinux label a settled file gets
+  is not observed on an enforcing host)
+- On November 28, 2026, with builds of commit 8240ee54, on macOS 27.2 arm64
+  in disposable homes and in Ubuntu 24.04.5 and AlmaLinux 10.3 containers: a
+  revert over a file or folder that only lacked the ACL, extended attributes
+  or hidden flag its checkpoint holds went on (exit 0), its plan warning `…
+  lacks its …` with `result  revert writes it as the checkpoint holds it`; a
+  folder holding another value or more than its image was refused with its
+  ACL removal, `chgrp`, `chmod` in five octal digits, its attribute removals
+  and `chflags nohidden`, then the revert command, which cleared in one round
+  on all three systems, a set-group-ID folder too, and no line printed a
+  value or an ACL entry. GNU chmod kept 2755 under `chmod 0755` and cleared
+  it under `chmod 00755` in both containers. A program of another user's in
+  Workbench's runtime folders was refused (exit 3) with `… belongs to nobody,
+  not to you` and `mv -n PATH PATH.moved`, and a folder of mode 0300 or 0100
+  was named as one `you cannot read`.
+- On November 28, 2026, with builds of commit 89ec9be6 by Go 1.27.4 and
+  1.26.8, on macOS 27.2 arm64 in a disposable home, every apply given
+  `--destination`, and in privileged Ubuntu 24.04.5 and AlmaLinux 10.3
+  containers (kernel 7.0.14-linuxkit, arm64, no network), as the user and as
+  root: an unfinished apply whose destination was then removed, replaced by a
+  file or a link, or put under a folder of mode 000 blocked nothing. `doctor`
+  and every apply's plan named it (`the destination is not there, so none of
+  the files the apply wrote is left to finish`, `result  the next apply
+  records it as finished and keeps its checkpoint`), `doctor` with no command
+  to type; an apply of another destination exited 0 and said `~/dest is not
+  there, so Workbench recorded it as finished`; a plan made while `~/dest` was
+  a file, approved after the file went, exited 4; with the folder above at
+  mode 000 the apply was refused (exit 2) with `chmod u+rwx`, and the typed
+  line and then the apply exited 0. In a set-group-ID destination on macOS
+  the settle gave `.claude` its group, then its mode, ending 2700 `staff`, and
+  the next plan had no note. A staged file in a folder the user cannot open
+  (0311, 0644, 0555, or root's 0700) was passed over, and the apply after the
+  folder was 0755 again removed it. On Linux the plan gave a folder the
+  set-group-ID bit only where the write keeps it (2755 and 2750 under umask
+  022, 0755 under 077), and apply, revert and redo exited 0. A link was
+  settled through the link itself, its target's metadata unchanged, and a
+  file of mode 0444 that lacked an extended attribute was written anew and
+  never seen at its path with its owner's write bit; in a folder of mode 0555
+  the apply was refused with `Cannot give ~/sub/.zshrc its extended
+  attributes` and `chmod u+w ~/sub`. A revert killed mid-write made the next
+  revert of another checkpoint exit 4 (`Revert of checkpoint … did not
+  finish`) with the revert command of the stopped one, which, typed, exited 0
+  with `Restored the files from the checkpoint`. (target; the SELinux label
+  policy gives a new file on an enforcing host is not observed: the
+  containers' kernel gives a new file none)
 
 ### Linux
 
@@ -891,11 +957,14 @@ synthetic answers.
   linux-arm64 local build), with Workbench run as a user of the container in
   its own disposable home. An ACL entry `setfacl -m u:nobody:rwx` on the
   costs state folder showed in its mode as 0770, and the import worker
-  refused it (exit 2) with the `find` and `chmod 700` fix lines. With the
+  refused it (exit 2) with the `find` and `chmod 700` fix lines (this build
+  gives `setfacl -b` and `chmod 700` before the `find`). With the
   mask taken down (`setfacl -m m::r-x`, mode 0750) the import accepted it and
   gave it 0700, leaving that entry no effective rights. At 0300, 0600, 0200
   and 0000 the import gave the folder 0700, and `agent costs status`, which
-  only reads it, refused it with `chmod 700` as the fix and left its mode.
+  only reads it, refused it with `chmod 700` as the fix and left its mode
+  (with builds of commit 86a97d79 it gave the folder 0700 too, as the entry on
+  own folders their owner cannot read or search records).
   The same held under a seccomp profile that refuses `fchmodat2` with
   `ENOSYS`, where the mode is changed through `/proc/self/fd`.
 - Observed in privileged Docker containers on November 27, 2026 (Docker
@@ -978,12 +1047,18 @@ synthetic answers.
   `permissions`) and `answers import`, and a checkpoint's folder at 0775 by
   `project revert --dry-run --json` (category `permissions`), the mode
   unchanged, saying that other users can write in it and naming the
-  `find … -not -user NAME` to run before the `chmod 700`; both commands
+  `find … -not -user NAME` to run before the `chmod 700` (on November 28,
+  2026, with builds of commit 8240ee54, the lines were the ACL removal when
+  there is an ACL, the `chmod 700` that closes the folder, the `find` and
+  `move aside what it lists`, each typed on macOS at 0320, 0020, 0333 and
+  0777 and with an ACL at 0700 and 0300, and on Linux at 0333 and 0777);
+  both commands
   refused a link there as a link and a file as not a folder (categories
   `path` and `runtime_path` in `doctor --json`). The `locks` folder at 0300
   under `answers import`, and the guard's `notes` folder at 0300 under
   `agent guard history`, stayed refused (exit 2) with the `chmod 700` that
-  fixes them. The tests of
+  fixes them (this build gives such a folder 0700 in every command, observed
+  for `state/locks` with builds of commit 86a97d79). The tests of
   this rule passed in Ubuntu 24.04 and AlmaLinux 10 arm64 containers, run as
   a normal user.
 - On an Ubuntu 24.04 arm64 VM (not a container; login umask 0002), from a local
@@ -1025,7 +1100,9 @@ synthetic answers.
     2.1.301 at user scope through `mcp-gate`, with the same command, arguments
     and `NODE_VERSION` as the Codex entries. No synthetic value appeared in a
     plan, `--json` or apply log. That apply exited 5, `Native output differs
-    from the approved images`: Claude Code's first run, in the Claude Code
+    from the approved images` (this build names the file in the headline,
+    `… differs from what the plan approved` or `… changed after chezmoi wrote
+    it`, with the apply command as its fix): Claude Code's first run, in the Claude Code
     work servers step, rewrote `~/.claude/settings.json` without
     `skipAutoPermissionPrompt`, and the next apply added it and
     `minimumVersion` (exit 0).
@@ -1173,7 +1250,11 @@ synthetic answers.
   `--hooks --dependabot` on a Go module, a Cargo crate and a uv project each
   wrote `lefthook.yml` and `.github/dependabot.yml` (`gomod`, `cargo` or `uv`,
   plus `github-actions`, weekly at `/`) and listed the `git-hook-checks`
-  effect, and the result line named `lefthook install`. Two and three
+  effect, and the result line named `lefthook install` (on November 28,
+  2026, on macOS 27.2 in a disposable home, for a Go module, the result ended
+  `Configured the project at DIR` with `hooks  lefthook install turns on the
+  Git hooks in DIR/lefthook.yml, once per clone` and `next  cd DIR &&
+  lefthook install`). Two and three
   languages at one root got one file of each with every language's jobs and
   one `secrets` job, and `--language go` on the three-language root wrote
   only Go's. A uv project whose dev group has no pytest got no pre-push job
@@ -1506,7 +1587,9 @@ synthetic answers.
   values and the same digest for the same folder twice, and `apply
   --local-build --approve-plan DIGEST` with the digest from one folder, run
   under the other, exited 4 (`Approval digest does not match the current
-  plan; review a new plan`) before applying anything; `migrate
+  plan; review a new plan`; this build prints `The approved digest does not
+  match the current plan` with the dry run and the approval of the same run
+  as its two fix lines) before applying anything; `migrate
   --approve-plan` under another data folder exited 4 the same way.
 - On 2026-10-16, on macOS, the Claude Code and Codex hooks rendered with
   Workbench's bin folder: `render-check.sh` with the default bin folder rendered
@@ -1997,7 +2080,10 @@ synthetic answers.
   pointing at `agent guard logs --json`, and `agent guard logs --json` in an
   empty home exited 0. Bare `migrate` without a terminal exited 3 with
   `Nothing approved this plan; read it with workbench migrate --dry-run
-  --json`, and under a coding agent exited 3 for bare `migrate`, `--yes` and
+  --json` (on November 28, 2026, piped on macOS 27.2 in a disposable home,
+  `Nothing approved this plan` with the fix lines `workbench migrate
+  --dry-run --json` and `workbench migrate --approve-plan DIGEST`, both
+  typed and exiting 0), and under a coding agent exited 3 for bare `migrate`, `--yes` and
   `-y`; `migrate --dry-run --json` listed the five migrations with a
   `plan_digest`, and `migrate --approve-plan` with that digest exited 0 with
   nothing to migrate. `update --list` with a VERSION or `--dry-run` exited 2.
@@ -2008,7 +2094,10 @@ synthetic answers.
 - On November 17, 2026, on macOS with a local build, `doctor` in a disposable
   home holding every Claude Code hook printed `agent-hooks-claude: ok`;
   with three of them removed it printed `absent`, naming `1 of 2 agent costs
-  hooks (SessionEnd) and 2 of 4 agent guard hooks (PreToolUse, PostToolUse)`;
+  hooks (SessionEnd) and 2 of 4 agent guard hooks (PreToolUse, PostToolUse)`
+  (this build gives each its own line, `agent costs  1 of 2 hooks missing
+  (SessionEnd)` and `agent guard  2 of 4 hooks missing (PreToolUse,
+  PostToolUse)`);
   with none it printed `has no agent costs or agent guard hooks`. Node, Python
   and Rust, not installed there, read `absent` on their `runtime-` lines, and
   `runtime-go` and `runtime-bun` showed the Homebrew versions. Pinned mode,
@@ -2088,6 +2177,42 @@ synthetic answers.
   memory)` on a 16 GiB Mac. Not observed: the step applied on macOS, on WSL
   or on amd64; an Intel Mac's plan and its `doctor` line; zsh startup; a
   coding agent's shell finding the shim; a newer mbx kept.
+- On November 28, 2026, with builds of commit 1fc39dd3, in Ubuntu 24.04 and
+  AlmaLinux 10 containers and on macOS 27.2 in a disposable home: printed
+  output breaks text only at the spaces between words, keeping each path and
+  each fix command whole, so a fix line copied from the terminal pastes as
+  one command; the live checklist and the guard view break a long fix line
+  with ` \`, and 18 commands drawn at three widths and pasted into bash and
+  zsh ran the same as typed whole (108 runs). GitHub's request limit, with no
+  `gh` installed, gave `wait until` the time GitHub named, then `or sudo
+  apt-get install gh` (on AlmaLinux `or sudo dnf install epel-release` and
+  `then sudo dnf install gh`) and `then gh auth login`, and the printed lines
+  installed gh. Network failures caused for real were named in words with
+  the host (`cannot look up api.github.com: network is unreachable`, `the
+  proxy at 127.0.0.1:9 refused the connection`, a certificate not signed by
+  a trusted authority, expired or for another name), each with a fix line
+  such as `check the network` or `check this computer's date and time`. A
+  stale `--approve-plan` of `apply`, `migrate` and `answers import` gave `The
+  approved digest does not match the current plan` with the dry run and the
+  approval of the same run as fix lines, which, typed, made and applied a new
+  plan (exit 0).
+- On November 28, 2026, with builds of commit c531d1b5, piped at 80 and 100
+  columns on macOS 27.2 in a disposable home and in an Ubuntu 24.04
+  container: a summary carries what to type next on a `next` line, and
+  `--json` carries it as `next` beside `summary`; an apply ends with its
+  `shell` line and `next  exec bash`, or `next  open a new terminal` while
+  `~/.local/bin` is off `PATH`; `doctor` with nothing to fix ends `[WorkBench]
+  Nothing blocks Workbench` with a `look at` line; a project apply ends with
+  `checkpoint ID saved to undo this apply` and `next  workbench project
+  revert … --checkpoint ID`. A No at `answers import`, `migrate`, `revert`,
+  `project apply` and `project revert` ended `✗ Plan was not approved` with
+  `changed  nothing` (exit 3), the plan printed once; a prerequisite that the
+  error repeats was printed once; the guard view drew a refused folder as
+  headline, cause and fix lines, which, copied and typed, exited 0 and left
+  the folder 0700; a flag conflict gave the run without the flag that
+  conflicts, and an invocation error `workbench SUBCOMMAND --help`. Fix lines
+  that name `workbench` in `internal/cli` named `~/.local/bin/workbench`
+  while that folder was off `PATH`.
 
 ## Unqualified release gates
 
