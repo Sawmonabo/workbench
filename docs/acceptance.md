@@ -2276,6 +2276,16 @@ synthetic answers.
   (exit 0), planned again (exit 0), and the destination planned (exit 0).
   The checkpoint each of these two reverts made, the one after the edit in
   place and the one after the lacking file, planned its own revert (exit 0).
+- On November 28, 2026, with builds of commit b14aafda by Go 1.26.8 and Go
+  1.27.4, which hold `modernc.org/libc` v1.80.1 and `modernc.org/memory`
+  v1.12.1, the versions `modernc.org/sqlite` v1.62.0 names, on macOS 27.2 in
+  disposable homes: each build upgraded a copy of a real version 5 ledger to
+  one identical to the reference build's (integrity check `ok`, 205,443,072
+  bytes); of 113 report forms, 109 printed the same bytes as the reference
+  build and four the same text wrapped at other columns; the account and
+  tier corrections left identical ledgers. The 585 macOS and 438 Ubuntu
+  24.04 captures of the target cases were the same as those of commit
+  2678dbf5, built with the earlier terminal libraries.
 
 ## Unqualified release gates
 
