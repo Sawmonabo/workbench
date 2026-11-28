@@ -249,10 +249,11 @@ func validateChanges(c Context, changes []TargetChange) error {
 			return Fail(ExitInvalid, "checkpoint", "Duplicate checkpoint target")
 		}
 		seen[change.Path] = true
-		if err := c.ValidateTarget(change.Path); err != nil {
-			if c.ValidateContainer(change.Path) != nil {
-				return err
-			}
+		container, err := c.ValidateManaged(change.Path)
+		if err != nil {
+			return err
+		}
+		if container {
 			// A directory holding Workbench's own files may change only its
 			// mode, never to one other users can write: replacing or removing
 			// it would take Workbench's state and the user's files with it.
@@ -281,7 +282,7 @@ func validateChanges(c Context, changes []TargetChange) error {
 				"checkpoint",
 				display.Path(change.Path)+" is a folder",
 				Cause("Workbench does not replace a folder with "+imageKindName(change.After.Kind)),
-				FixText("move it aside"),
+				MoveAsideFix(change.Path),
 			)
 		}
 		if change.After.Kind == ImageDirectory && change.Before.Kind != ImageAbsent &&
@@ -292,7 +293,7 @@ func validateChanges(c Context, changes []TargetChange) error {
 				"checkpoint",
 				display.Path(change.Path)+" is "+kind,
 				Cause("Workbench does not replace "+kind+" with a folder"),
-				FixText("move it aside"),
+				MoveAsideFix(change.Path),
 			)
 		}
 	}

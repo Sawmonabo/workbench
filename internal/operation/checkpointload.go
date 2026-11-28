@@ -132,14 +132,15 @@ func loadCheckpoints(c Context) ([]*Checkpoint, error) {
 			continue
 		}
 		if !entry.IsDir() || !operationID.MatchString(entry.Name()) {
+			// A name beside it would still be in the checkpoint folder, so
+			// the fix moves it to the home folder.
+			stray := filepath.Join(directory, entry.Name())
 			return nil, Fail(
 				ExitInvalid,
 				"checkpoint_format",
-				display.Path(
-					filepath.Join(directory, entry.Name()),
-				)+" does not belong in the checkpoint folder",
+				display.Path(stray)+" does not belong in the checkpoint folder",
 				Changed("nothing"),
-				FixText("move it aside"),
+				moveFix(stray, filepath.Join(c.Home, entry.Name())),
 			)
 		}
 		// The folders and files are checked, and their size bounded, before

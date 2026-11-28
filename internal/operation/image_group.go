@@ -179,7 +179,7 @@ func creationParent(c Context, path string) (string, unix.Stat_t, error) {
 						uint32(stat.Mode&unix.S_IFMT),
 					)+", not a folder",
 					Cause("Workbench cannot make "+display.Path(path)+" under it"),
-					FixText(moveAside),
+					MoveAsideFix(parent),
 				)
 			}
 			return parent, stat, nil

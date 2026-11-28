@@ -93,9 +93,6 @@ func (h holder) lost(what string) string {
 	return "Workbench has not checked " + what + " against the files it writes there"
 }
 
-// moveAside is the fix of a file or link whose cause no command clears.
-const moveAside = "move it aside"
-
 // MoveAsideFix is the fix line that moves path, a file, link or folder in
 // the place Workbench needs, to a name beside it that nothing has: path with
 // .moved, or .moved-2 and on after it. mv -n replaces nothing, so a name
@@ -138,7 +135,7 @@ func (h holder) fix(command []string, path string) Part {
 	case command != nil:
 		return FixPath(path, command...)
 	case h.replaced():
-		return FixText(moveAside)
+		return MoveAsideFix(path)
 	}
 	return noFix{}
 }
@@ -286,7 +283,7 @@ func linkReadRefusal(path string, err error) error {
 			"image",
 			"Cannot read the link "+shown,
 			Cause(err.Error()),
-			FixText(moveAside),
+			MoveAsideFix(path),
 		)
 	}
 	return Fail(
@@ -294,7 +291,7 @@ func linkReadRefusal(path string, err error) error {
 		"image",
 		shown+" links to a path longer than 4096 bytes",
 		Cause("Workbench keeps at most 4096 bytes of a link"),
-		FixText(moveAside),
+		MoveAsideFix(path),
 	)
 }
 
@@ -459,7 +456,7 @@ func fileShapeRefusal(path string, links uint64) error {
 		"image",
 		display.Path(path)+" is larger than "+limit,
 		Cause("Workbench keeps at most "+limit+" of a file it replaces"),
-		FixText(moveAside),
+		MoveAsideFix(path),
 	)
 }
 
@@ -471,7 +468,7 @@ func specialFileRefusal(path string, format uint32) error {
 		"image",
 		display.Path(path)+" is "+kindName(format),
 		Cause("Workbench writes only files, folders and links"),
-		FixText(moveAside),
+		MoveAsideFix(path),
 	)
 }
 

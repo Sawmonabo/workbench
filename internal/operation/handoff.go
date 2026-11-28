@@ -74,13 +74,12 @@ func Handoff(c Context, expected ReleaseRecord, args []string, ready func()) err
 	environment = append(environment, NetworkEnvironment()...)
 	environment = append(environment, passedThrough(agentVariables)...)
 	ready()
-	_ = Exec(executable, args, environment)
-	return Fail(
+	_, why := Explained(Exec(executable, args, environment))
+	return FailWith(
 		ExitFailed,
 		"handoff",
 		"Verified runtime could not start",
-		Kept("the installed and staged runtime files"),
-		FixText("run the same command again"),
+		why.With(Explain(Kept("the installed and staged runtime files"))),
 	)
 }
 

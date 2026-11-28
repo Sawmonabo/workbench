@@ -119,7 +119,7 @@ func writeDirectoryImage(fd int, name, path string, current, desired Image) erro
 			"image",
 			display.Path(path)+" is "+imageKindName(current.Kind),
 			Cause("Workbench does not replace it with a folder"),
-			FixText(moveAside),
+			MoveAsideFix(path),
 		)
 	}
 	if current.Kind == ImageAbsent {
@@ -328,7 +328,7 @@ func putImage(
 			"image",
 			display.Path(path)+" is a folder",
 			Cause("Workbench does not replace a folder with "+imageKindName(desired.Kind)),
-			FixText(moveAside),
+			MoveAsideFix(path),
 		)
 	}
 	defer func() { _ = unix.Unlinkat(fd, temporary, 0) }()

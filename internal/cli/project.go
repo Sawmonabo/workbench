@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/Sawmonabo/workbench/internal/operation"
@@ -137,7 +138,7 @@ func projectApplyCommand(o *options) *cobra.Command {
 		projectAction,
 		func(cmd *cobra.Command, c operation.Context) (operation.Result, error) {
 			result := operation.NewResult(cmd.CommandPath())
-			options := projectApplyOptions(cmd)
+			options := projectApplyOptions(cmd, c)
 			if options.AllowBuildHooks && !options.ResolveDependencies {
 				return result, operation.Fail(
 					operation.ExitInvalid,
@@ -215,9 +216,18 @@ func configured(c operation.Context, hooks string) (string, operation.Body) {
 	)
 }
 
-// projectApplyOptions reads project apply's optional-change flags.
-func projectApplyOptions(cmd *cobra.Command) project.ApplyOptions {
+// projectApplyOptions reads project apply's optional-change flags, and
+// makes the line that plans the same run with --resolve-dependencies: its
+// arguments and the flags that pick the plan, so the line, which the plan
+// holds, is the same in a dry run and in the run that approves it.
+func projectApplyOptions(cmd *cobra.Command, c operation.Context) project.ApplyOptions {
 	var options project.ApplyOptions
+	options.Resolve = c.WorkbenchFix(slices.Concat(
+		subcommand(cmd),
+		cmd.Flags().Args(),
+		givenFlags(cmd, unplannedFlags),
+		[]string{"--resolve-dependencies"},
+	)...)
 	options.Extensions, _ = cmd.Flags().GetBool("extensions")
 	options.Ignore, _ = cmd.Flags().GetBool("gitignore")
 	options.ResolveDependencies, _ = cmd.Flags().GetBool("resolve-dependencies")

@@ -28,6 +28,9 @@ type ApplyOptions struct {
 	CI                  bool
 	Hooks               bool
 	Dependabot          bool
+	// Resolve is the fix line of a plan that needs native resolution and
+	// was not given --resolve-dependencies: the same plan with it.
+	Resolve operation.Part
 }
 
 // Proposal is a project apply plan with the exact changes it approves.
@@ -470,7 +473,8 @@ func (p *Proposal) addResolution(
 					missing,
 					", ",
 				),
-				operation.FixText("add --resolve-dependencies to approve native resolution"),
+				operation.Cause("uv resolves them, and only --resolve-dependencies approves that"),
+				options.Resolve,
 			),
 		)
 		return nil

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"slices"
 	"strings"
@@ -42,9 +43,14 @@ func mcpGateCommand(o *options) *cobra.Command {
 		// what it holds.
 		data, err := operation.ReadPrivateInput(envFile, 1<<20, "the env file")
 		if err != nil {
+			headline, body := operation.Explained(err)
+			if _, statErr := os.Lstat(envFile); errors.Is(statErr, fs.ErrNotExist) {
+				// An apply's env-files step writes an env file that is not there.
+				body = body.With(operation.Explain(operation.WorkbenchFix("apply")))
+			}
 			return o.filterFailure(
 				cmd,
-				operation.Fail(operation.ExitFailed, "mcp_gate", err.Error()),
+				operation.FailWith(operation.ExitFailed, "mcp_gate", headline, body),
 				"mcp-gate: ",
 			)
 		}

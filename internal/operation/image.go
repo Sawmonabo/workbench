@@ -340,7 +340,6 @@ func ReadImage(c Context, path string) (Image, error) {
 				ExitConflict,
 				"conflict",
 				display.Path(path)+" changed while Workbench read it",
-				FixText("run the same command again"),
 			)
 		}
 		directory := stat.Mode&unix.S_IFMT == unix.S_IFDIR
