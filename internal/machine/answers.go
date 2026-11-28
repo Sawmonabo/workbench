@@ -206,12 +206,18 @@ func answerMissing(c operation.Context, code operation.Exit, a Answers, key stri
 
 // askingApply is the cause and fix line that give a machine answer, or all
 // of them, which what names: the apply of c's destination that asks for it,
-// without --local-build, since apply --local-build never asks, and it only
-// at a terminal, as the cause says, beside answers import FILE.
+// only at a terminal, as the cause says, beside answers import FILE. An
+// apply --local-build never asks, so a checkout's run gets answers import
+// FILE alone.
 func askingApply(c operation.Context, what string) []operation.Part {
-	c.Native.Developer = false
+	if c.Native.Developer {
+		return []operation.Part{
+			operation.Cause("apply --local-build never asks the machine questions"),
+			c.WorkbenchFix("answers", "import", "FILE"),
+		}
+	}
 	return []operation.Part{
-		operation.Cause("an apply without --local-build asks for " + what +
+		operation.Cause("an apply asks for " + what +
 			" only at a terminal; answers import FILE saves " + what + " from a file"),
 		c.ApplyFix(c.Scope.Root),
 	}

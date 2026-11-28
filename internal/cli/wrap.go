@@ -86,11 +86,15 @@ func writeStyled(b *strings.Builder, width, indent int, text string, style lipgl
 // first under the first's text, at least 10 cells of it, a word wider than
 // that treated as long says. In printed output (keepLong) a line that no
 // lead stands before, a result line in plain output, which draws no mark,
-// goes on markHang cells in, under where its text stands after a mark, so a
-// line it goes on to never starts where the next line does.
+// and that does not fit width goes on markHang cells in, under where its
+// text stands after a mark, so a line it goes on to never starts where the
+// next line does.
 func hanging(lead, text string, width int, long longWord) []string {
 	unmarked := lead == "" && long == keepLong
 	if unmarked {
+		if whole := proseLines(text, max(width, 1), long); len(whole) == 1 {
+			return []string{strings.TrimRight(whole[0], " ")}
+		}
 		lead = strings.Repeat(" ", markHang)
 	}
 	room := max(width-ansi.StringWidth(lead), 10)
