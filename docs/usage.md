@@ -1215,7 +1215,9 @@ stopped apply as a warning, and `doctor` shows it in the same words: `Apply … 
 ~/dest did not finish`, the cause `it stopped after chezmoi wrote files, before
 Workbench gave them what chezmoi leaves out`, a line for each set of files that
 lack the same (`files ~/.gitconfig and ~/.zshrc lack their group, ACL, extended
-attributes and hidden flag`), and `result the next apply gives each file what
+attributes and hidden flag`), on Linux a line for the files chezmoi made where
+no file was (`files ~/.zshrc is new, and may lack the SELinux label a file made
+in its folder gets`), and `result the next apply gives each file what
 it lacks before it writes anything, and leaves its content as it is`. The plan
 takes each of those files as it will be once given what it lacks, so nothing
 it gives is refused, and binds the stopped apply and each file as it is and as

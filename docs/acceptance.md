@@ -80,10 +80,13 @@ synthetic answers.
   own line (observed for a local build in a disposable home). Switching to an
   older bundle and back worked, and `update 9.9.9` names the missing release.
 - `update` installs the release and its pinned tools and never applies the
-  machine. From an older release it installs the latest and says `[WorkBench]
-  Installed vX and its tools; nothing was applied: run workbench apply`; when
-  that release is already active it says `[WorkBench] vX is already installed;
-  nothing was applied: run workbench apply`. At a terminal it draws its live
+  machine. From an older release it installs the latest and ends `[WorkBench]
+  Installed vX and its tools`, then `applied  nothing` and `next  workbench
+  apply`; when that release is already active it ends `[WorkBench] vX is
+  already installed` with the same two lines (those endings observed piped on
+  November 28, 2026, in an Ubuntu 24.04 container in a disposable home, from a
+  local bundle, for a first install and a repeat, with `~/.local/bin` off
+  `PATH`, so the `next` line named `~/.local/bin/workbench apply`). At a terminal it draws its live
   view instead (ADR 18): observed on macOS (Nov 18, 2026) in pseudo-terminals
   in disposable homes from local bundles (`-dev.N`): a first install with
   every tool downloaded (`[WorkBench] Install`, `✓ Installed vX`), an update
@@ -151,9 +154,12 @@ synthetic answers.
   4 with nothing applied and `machine.toml` byte-identical, and a stale digest
   exits 4 even when nothing would apply; `answers import` was not rerun.
 - Consent is checked before setup. In a scratch home with nothing installed
-  and no terminal, a bare `apply` exited 3 with `Nothing approved this plan;
-  read it with workbench apply --dry-run --json, then pass --approve-plan
-  DIGEST`, `apply --choose` exited 3 with `--choose needs a terminal`,
+  and no terminal, a bare `apply` exited 3 with `Nothing approved this plan`
+  and the fix lines `workbench apply --dry-run --json` and `workbench apply
+  --approve-plan DIGEST` (that form observed piped on November 28, 2026, on
+  macOS 27.2 in a disposable home, each line with the run's `--destination`
+  and `--local-build`), `apply --choose` exited 3 with `--choose needs a
+  terminal`,
   `apply --choose --json`, `apply --yes --choose`, `apply --reset --yes` and
   `apply --choose --approve-plan` exited 2, and `update ""` exited 2 with
   `VERSION must be a release tag such as v0.2.0`; none downloaded a tool or
@@ -162,8 +168,10 @@ synthetic answers.
   `version --json` printed the version with a malformed `state.json`, and
   `update --list` named the malformed state. With saved answers and
   `select = ["no-such-effect"]`, `apply --dry-run --local-build` exited 0 with
-  the warning `Saved choice no-such-effect is not offered here and is ignored;
-  workbench apply --reset forgets it` and the same digest on two runs. With
+  the warning `Saved choice no-such-effect is not offered here`, with `result
+  it is ignored` and the fix `workbench apply --reset` (that form observed for
+  a saved `windows-setup` on November 28, 2026, on macOS 27.2), and the same
+  digest on two runs. With
   no Workbench tools installed in an isolated home, `apply --dry-run
   --local-build` exited 3 saying to run `workbench update --local-build`, and
   without `--local-build` and with no release active it exited 3 saying to
@@ -306,21 +314,26 @@ synthetic answers.
   and took it back without stopping under a job-control shell.
 - On a clean macOS 15.7.7 arm64 VM (no Homebrew, no Command Line Tools, no sudo
   ticket, `~/.local/bin` not on `PATH`), from a local bundle with synthetic
-  personal/pinned answers: `update` ended `run ~/.local/bin/workbench apply`. The
+  personal/pinned answers: `update` ended `run ~/.local/bin/workbench apply`
+  (this build ends with `next  ~/.local/bin/workbench apply`). The
   interactive apply's plan said `Applying at a terminal asks for your Mac
   password once, before it starts, to install Homebrew.` Every effect completed
   (exit 0, about 15 minutes); the
   runtimes step, planned before nvm and rustup existed, read `install Node … once
   nvm is in place, … the default; …; install Rust … once rustup is in place and
   make it the default`; the run ended `open a new terminal so your shell finds
-  workbench and the other tools`. A second apply from a new login shell found
+  workbench and the other tools` (this build ends with `shell  a new terminal's
+  shell finds workbench and the other tools` and `next  open a new
+  terminal`). A second apply from a new login shell found
   `workbench` on `PATH`, applied the saved choices without asking or a password
   and changed no file (the GitHub credential helper was already written on the
   first apply, before `gh` existed). On another clean clone, with no terminal and
   no sudo ticket, `apply --dry-run --json` marked only `macos-packages`
   `needs_admin`, and `apply --approve-plan DIGEST` exited 3 with `Installing
   Homebrew needs your Mac password; run ~/.local/bin/workbench apply in a
-  terminal`, leaving `machine.toml` and Workbench's state byte-identical and
+  terminal` (this build prints the headline `Installing Homebrew needs your Mac
+  password` with the fix `run ~/.local/bin/workbench apply in a terminal`),
+  leaving `machine.toml` and Workbench's state byte-identical and
   nothing else written; the latest-mode plan read `install the newest Node once
   nvm is in place; …; install stable Rust once rustup is in place and make it the
   default`.
@@ -350,7 +363,7 @@ synthetic answers.
   no Command Line Tools, sudo needing a password):
   - `curl -fsSL https://github.com/Sawmonabo/workbench/releases/latest/download/install.sh | sh`
     installed v0.1.12 and its tools and ended with `run ~/.local/bin/workbench
-    apply`.
+    apply` (this build ends with `next  ~/.local/bin/workbench apply`).
   - An interactive apply with the personal role, and another with both roles,
     asked for the Mac password once and completed every default step (exit 0,
     about 16 and 17 minutes). The both-roles apply wrote `~/.gitconfig-personal`
@@ -377,27 +390,36 @@ synthetic answers.
     With the store reachable again, the next apply installed both (exit 0).
   - With the cleanup script made to exit 1 and a managed file deleted, the apply
     rewrote the file, exited 5 with `A setup step failed (chezmoi failed (exit
-    status 1)), so the steps after it did not run; what already ran is kept. …`,
+    status 1)), so the steps after it did not run; what already ran is kept. …`
+    (this build prints `Setup did not finish` with the cause, `kept  what the
+    other steps did` and the fix lines `correct what the output above names`
+    and `workbench apply`),
     and the checkpoint recorded the file as written, with the group `staff`. The
     next apply settled the unfinished apply and ran the cleanup (exit 0).
 - Interrupted and crashed applies, from local bundles on a clean macOS 15.7.7
   arm64 VM (Command Line Tools present) and an Ubuntu 24.04 arm64 VM:
   - On the Mac, ctrl+c at the terminal as the Runtime managers step began ended
     the apply with exit 130 and `Interrupted; what already ran is kept, and
-    running workbench apply again finishes the rest.`, not as a failed setup
-    step. SIGTERM to Workbench at the same point also ended it with exit 130.
+    running workbench apply again finishes the rest.` (this build prints
+    `Interrupted`, `kept  what already ran` and the fix `workbench apply`), not
+    as a failed setup step. SIGTERM to Workbench at the same point also ended it with exit 130.
     Both times the checkpoint recorded all 24 files as written, and revert
     restored them (exit 0).
   - `kill -9` of Workbench while VS Code extensions installed left the checkpoint
     `running` with all 24 outcomes unknown, and the files chezmoi wrote had the
     group `wheel` instead of `staff`. The next `apply --dry-run` planned no file
     edits. Revert said `This apply stopped before Workbench recorded every file,
-    so each was checked now: …`, gave those files their approved group, removed
+    so each was checked now: …` (this build prints `This apply stopped before
+    Workbench recorded every file` with `result  revert checked each one now
+    and restores only those holding exactly what the apply wrote`), gave those files their approved group, removed
     the ones the apply had created and kept `~/Library/Application Support/Code`
     (exit 0).
   - On Ubuntu, a linked `~/.local/bin` stopped Workbench before planning with
     `/home/admin/.local/bin is a link; Workbench keeps its own files only in real
-    folders, so make it one` (exit 2). A file of the owner's at
+    folders, so make it one` (exit 2; this build prints `~/.local/bin is a
+    link` with the cause `Workbench writes only in real folders, not where a
+    link points` and the `rm` and `mv -n` lines that put the folder it points
+    to in its place). A file of the owner's at
     `~/.local/bin/gh` made an unattended apply end with exit 3 and `System
     packages: blocked — gh was not installed: ~/.local/bin/gh already exists and
     Workbench did not make it, so it was left alone`, with the file untouched and
@@ -414,7 +436,8 @@ synthetic answers.
     each showed `blocked` with that reason; the files and the usage step were
     applied, and the apply ended with exit 3 and `A step could not be done
     (marked blocked above); everything else was applied, and the next apply tries
-    it again`. The cargo tools had failed for want of the Command Line Tools,
+    it again` (this build prints `A step could not be done (marked blocked
+    above)` with `changed  everything else` and the fix `workbench apply`). The cargo tools had failed for want of the Command Line Tools,
     which that step checks for first.
   - With the host reachable, the next apply installed Homebrew, nvm, bun, Go, the
     runtimes, the tools, the tmux plugins and the apps (exit 0, about 15 minutes,
@@ -423,7 +446,9 @@ synthetic answers.
     `~/.zshrc`, which it had created, were removed) and kept `~/.config`,
     `~/.config/tmux` (plugins) and `~/Library/Application Support/Code` (VS
     Code's own data), each named `Stays, because it holds files Workbench did not
-    write: …` in the plan and the result (exit 0).
+    write: …` in the plan and the result (exit 0; this build names each as
+    `~/.config/tmux (plugins) stays` with the cause `it holds files Workbench
+    did not write`).
   - On Ubuntu, with the same host unreachable, an unattended apply ended with
     exit 3: Runtime managers, Language runtimes and Command-line tools named nvm,
     and System packages, tmux plugins and the rest completed. With the host
@@ -510,8 +535,9 @@ synthetic answers.
   pinned chezmoi its mode back: made 0720, and then 0600, the file was 0700
   after each `update` (exit 0, `Installed chezmoi`) and the next plan exited
   0. With one byte added to it and mode 0720, `update` exited 4 (`Existing
-  private tool differs; it was retained`) and the file kept its bytes and its
-  mode.
+  private tool differs; it was retained`; this build prints `… differs from the
+  tool Workbench installs` with `kept  the file as it is`) and the file kept
+  its bytes and its mode.
 - On macOS 27.2 arm64, on November 28, 2026, in a disposable home with a
   scratch `--destination` and a local build: `apply --local-build
   --approve-plan` with a digest that did not match exited 4, and a listing of
@@ -526,13 +552,15 @@ synthetic answers.
   0775 were refused (exit 2, `permissions`) with the mode, the `find` that
   lists what is not the user's and `chmod 700`, each a fix line, and nothing
   was made in them; for the costs folder, typed as printed, the two lines
-  made the next import exit 0. At 0755 the first lock or import gave them 0700. At 0300 and 0600 the
-  import worker gave the costs folders 0700, while `agent costs status`
-  refused the state folder with `chmod 700` as the fix and changed nothing;
-  at 0200 both refused, since macOS opens no descriptor for such a folder. An
-  ACL entry `everyone allow add_file` on the costs state folder made the
-  import exit 2, naming the ACL, with the `find` and `chmod -N`; typed as
-  printed, they made the next import exit 0. Entries that only let another
+  made the next import exit 0 (this build gives `chmod 700` first, then the
+  `find` and `move aside what it lists`). At 0755 the first lock or import
+  gave them 0700. At 0300 and 0600 the import worker gave the costs folders
+  0700; every other command does the same, at 0200 and 0000 too, as the entry
+  on own folders their owner cannot read or search below records. An ACL
+  entry `everyone allow add_file` on the costs state folder made the import
+  exit 2, naming the ACL, with the `find` and `chmod -N` (this build gives
+  `chmod -N` and `chmod 700` before the `find`); typed as printed, they made
+  the next import exit 0. Entries that only let another
   user read, and deny entries, were accepted.
 - On macOS 27.2 arm64, on November 28, 2026, in disposable homes, with
   `state/guard` and `state/costs` at their earlier paths at 0755, migration
@@ -546,10 +574,41 @@ synthetic answers.
   puts there, the import worker ran (exit 0). With an entry `everyone allow
   add_file` added to `~/Library`, it exited 2 naming `~/Library` and the fix
   `chmod '-a#' 1 ~/Library`; typed as printed, that removed only the added
-  entry, and the next import exited 0. With the state folder itself at 0300
-  or 0600, or the data folder, the import worker, a stale `migrate
-  --approve-plan` and `doctor` each exited 2 with `chmod 700` as the fix and
-  left the mode.
+  entry, and the next import exited 0.
+- Own folders their owner cannot read or search, on November 28, 2026, on
+  macOS 27.2 arm64 and in Ubuntu 24.04.5 LTS and AlmaLinux 10.3 containers
+  (Linux 7.0.14-linuxkit, arm64, as a non-root user), with builds of commit
+  86a97d79: each of the config, data, state and cache folders, `state/agent`,
+  `data/tools`, `state/locks` and `data/agent/costs` was set to 0300, 0600,
+  0200 and 0000. `doctor`, `apply --dry-run`, `agent costs status`, `migrate
+  --dry-run`, `update`, the costs import worker, the guard SessionStart hook,
+  and `apply --approve-plan` with the right and with a stale digest each gave
+  a healthy home's exit code, result and standard error (288 of 288 runs per
+  system), and each folder a command read was 0700 afterwards. A stale
+  `--approve-plan` with the state folder at 0300 left a listing of every
+  entry (type, size, mode, modification time) the same but for that folder's
+  mode. A folder its group or other users can write in (0775, 0320, 0620,
+  0220, 0020, or an ACL entry at 0700, 0300, 0600, 0200 and 0000), and a 0000
+  folder under a 0777 parent, were refused by every command and kept their
+  mode and ACL.
+- On November 28, 2026, with builds of commit e5745bc7 (macOS 27.2 arm64 in a
+  disposable home; Ubuntu 24.04.5 and AlmaLinux 10.3 containers, arm64): an
+  own folder at 0000 with the `uchg` flag printed `has the flag uchg` with
+  `chflags nouchg …`, and with `chattr +i` on Ubuntu `sudo chattr -i …`; a
+  read-only mount printed its cause with no line to type; `~/.config` at 0000
+  printed `Cannot read the folder ~/.config/workbench`, the cause `~/.config
+  has mode 0000, so you cannot search it` and `chmod u+rwx ~/.config`;
+  `~/Library/Application Support/workbench` at 0000 was given 0700; ACL
+  entries denying read or search were named with `chmod '-a#' N` and cleared
+  in one round. In the Ubuntu container, a file of another user's in the
+  version folder of the recorded uv (`… belongs to nobody, not to you`, exit 3) was
+  refused with `mv -n ~/.local/share/workbench/tools/uv/0.13.7
+  ~/.local/share/workbench/tools/uv/0.13.7.moved` and `workbench update
+  --local-build`, which, typed, installed the tool again; a state folder of
+  mode 0777 holding a file of another user's was refused with `chmod 700 …`,
+  `find … -not -user ubuntu` and `move aside what it lists`, and the next
+  `doctor` exited 0. The README's install line, typed on AlmaLinux, installed
+  v0.1.31.
 
 ### On a WSL2 host
 
@@ -621,7 +680,14 @@ synthetic answers.
   `apply --yes` and `apply --choose` with `CLAUDECODE=1`, or with `CODEX_CI`, `CODEX_THREAD_ID`,
   `CODEX_SANDBOX` or `CODEX_SANDBOX_NETWORK_DISABLED` set, exited 3 with "An
   agent runs this; use --dry-run --json then --approve-plan", as did `answers ask
-  machine_role`, leaving `machine.toml` unchanged and downloading nothing; with
+  machine_role` (on November 28, 2026, piped on macOS 27.2 with `CLAUDECODE=1`
+  in a disposable home, this build printed `An agent runs this` with the fix
+  lines `workbench apply --dry-run --json` and `workbench apply --approve-plan
+  DIGEST`, each with the run's `--destination` and `--local-build`, the same
+  two lines for `answers import` and `revert`, each typed and exiting 0, and
+  for `project apply`, and for `answers ask machine_role` the cause `only a person at a
+  terminal answers the machine questions` and the fix `workbench answers ask
+  machine_role`), leaving `machine.toml` unchanged and downloading nothing; with
   `--json`, `--choose` exits 2. With `CLAUDECODE=1`, `--dry-run --json` and then
   `--approve-plan` with its digest applied exactly that plan to an isolated
   destination, after the consent check moved ahead of setup.
@@ -687,17 +753,16 @@ synthetic answers.
     flags, ACL hash, attribute names). The same held with a test build killed
     after chezmoi ran and partway through the pass. Killed before chezmoi
     wrote, the rerun recorded that checkpoint as failed and applied anew.
-    With `.zshrc` edited in place after the kill, the plan's `run chgrp
-    staff` led to an apply refused with exit 5 (`~/dest/.zshrc lacks its
-    ACL, extended attributes and hidden flag`, fix `undo those changes`),
-    which kept the apply unfinished; once the edit was undone, the next apply
-    finished it and revert restored the listing. With the merged
-    `.config/git/ignore` edited, the apply was refused for its group alone
-    (fix `chgrp staff ~/dest/.config/git/ignore`); after that chgrp, the next
-    apply finished the rest. From a copy of the checkout that changes
-    `.zshrc`, the apply after the plan's chgrp gave `.zshrc` its metadata,
-    then refused with exit 4 (`~/dest/.zshrc changed after the plan was
-    made`, fix `plan again`); the next plan and apply wrote the change.
+    With `.zshrc`, or the merged `.config/git/ignore`, edited in place after
+    the kill, the next apply gave each what it lacked in place, kept the
+    edit's content and inode and finished the apply (exit 0); a revert of
+    that checkpoint then stopped (exit 4) at the edited file with `mv -n
+    ~/dest/.zshrc ~/dest/.zshrc.edited` and the revert command. From a copy
+    of the checkout that changes `.zshrc`, the apply gave `.zshrc` its
+    metadata, then refused with exit 4 (`~/dest/.zshrc changed after the plan
+    was made`, fix `plan again`, which this build prints as the apply
+    command, such as `workbench apply --destination ~/dest --local-build`);
+    the next plan and apply wrote the change.
   - `.zshrc` linking to a file in a `git init` folder under the home, and to
     a file outside the home, planned (exit 0); the apply replaced the link
     with a file and left the linked file byte for byte as it was, and revert
@@ -733,9 +798,12 @@ synthetic answers.
     mode 000 with `Cannot read ~/.zshrc` and `chmod u+r ~/.zshrc`; a
     `~/.config` of mode 0600 stopped it (exit 2) with `~/.config has mode
     0600, so you cannot search it` and `chmod u+rwx ~/.config`, and a file
-    in its place with `~/.config is a file, not a folder` and `move
-    ~/.config aside`. The other, a link among the folders above a target,
-    gives no line to type (`put what the link points to in its place`).
+    in its place with `~/.config is a file, not a folder` and, on November
+    28, 2026, with a build of commit e5745bc7, `mv -n ~/.config
+    ~/.config.moved`. With that build a link among the folders above a target
+    gave `rm` of the link, then `mv -n` of the folder it points to into its
+    place (`rm ~/dest/.codex`, `mv -n ~/realcodex ~/dest/.codex`), or `rm`
+    alone for a link to no folder; each cleared in one round.
     Builds by Go 1.26.8 printed the same for the eleven of them they were
     given.
 - On November 28, 2026, in privileged Docker containers (Docker 29.8.2,
@@ -755,8 +823,9 @@ synthetic answers.
     `team`, the entry (its hash) and the attribute, and named them. The next
     plan listed no edit, and revert of the killed checkpoint put back the
     earlier listing. The other kill points and follow-ups listed for the Mac
-    ended the same way, the in-place edit refused with `~/dest/.bashrc lacks
-    its ACL and extended attributes`. The merged file's edit led to no
+    ended the same way, and the in-place edit was kept: the next apply gave
+    `.bashrc` its ACL entry and attribute in place and kept its content and
+    inode. The merged file's edit led to no
     refusal: its folder, without the setgid bit, gives a new file its
     writer's group, which chezmoi's write has.
   - `.bashrc` linking outside the home, and each of the 14 files the plan
@@ -771,17 +840,20 @@ synthetic answers.
     `~/.bashrc has group daemon`
     with `chgrp ubuntu ~/.bashrc`, a `~/.bashrc` of mode 000 with `chmod
     u+r ~/.bashrc`, a `~/.config/git` of mode 000 or 0600 with `chmod u+rwx
-    ~/.config/git` and a file in its place with `move ~/.config/git aside`,
+    ~/.config/git` and a file in its place with `move ~/.config/git aside`
+    (this build: `mv -n ~/.config/git ~/.config/git.moved`),
     `~/.bashrc belongs to root, not to you`
     with `sudo chown ubuntu ~/.bashrc`, `~/.config gives new files group
     daemon, and you are not a member of it` (a set-group-ID `~/.config`)
     with `chgrp ubuntu ~/.config`, `~/.config/Code is in a project` (a
     `.git` in `~/.config`) by moving that `.git` aside, and a state folder
     of mode 0777 holding a file of another user with the lines `find …
-    -not -user ubuntu`, `move aside what it lists` and `chmod 700 …`. A
-    ramfs mount at `~/.config/git` stopped it (exit 3) with `move it onto
-    one of those`, and a link among the folders above a target with `put
-    what the link points to in its place`, neither a line to type. The Go
+    -not -user ubuntu`, `move aside what it lists` and `chmod 700 …` (this
+    build gives `chmod 700 …` first). A ramfs mount at `~/.config/git`
+    stopped it (exit 3) with `move it onto one of those`, and a link among
+    the folders above a target with `put what the link points to in its
+    place`, neither a line to type (this build gives the link `rm`, then
+    `mv -n` of the folder it points to into its place). The Go
     1.26.8 build printed the same for the eight of them it was given on
     Ubuntu.
   - The safeguard tests of `internal/operation` passed as the home's user
@@ -797,11 +869,20 @@ synthetic answers.
   removal as an effect (a fixed step, with a superseded-incomplete checkpoint
   as the fallback when none is settled). Every apply, a zero-edit one too,
   first finishes a recorded unfinished apply of its destination, as observed
-  above in disposable homes; one recorded for another destination blocks any
-  apply, and an incomplete checkpoint of the same destination blocks a later
-  apply only while one of its files lacks what its approved image holds.
-  (target; the fixed step, the fallback and the later apply past an
-  incomplete checkpoint are not yet observed on a real host)
+  above in disposable homes; one recorded for another destination stops the
+  plan of any apply (exit 3, `recovery`, a prerequisite, no digest) before
+  setup, and an incomplete checkpoint of the same destination blocks a later
+  apply only while one of its files lacks what its approved image holds. A
+  checkpoint whose apply stopped before it started writing counts as
+  settled. On November 28, 2026, on macOS 27.2 arm64 in disposable homes,
+  with builds of commit 8240ee54: with an apply of `~/dest` stopped, `apply
+  --dry-run` of another destination exited 3 (`recovery`) in text and
+  `--json`, downloading, locking and writing nothing, and its fix line,
+  typed, finished `~/dest`; after 20 applies stopped before they started
+  writing, the 21st plan listed `Remove checkpoint …` of the oldest settled
+  one, and the approved apply and the apply at a terminal exited 0. (target;
+  the fallback and the later apply past an incomplete checkpoint are not yet
+  observed)
 
 ### Linux
 
