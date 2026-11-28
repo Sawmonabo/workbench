@@ -396,7 +396,7 @@ func checkPointer(c operation.Context, executable string) error {
 			"activation_incomplete",
 			"An unrelated workbench command is at "+c.ShowPath(entry),
 			operation.Kept("the command as it is"),
-			operation.FixText("move it aside"),
+			operation.MoveAsideFix(entry),
 			point,
 		)
 	}
@@ -590,7 +590,7 @@ func checkEntryPoint(entry string, known []*operation.ReleaseRecord) error {
 			"command_collision",
 			"An unrelated workbench command is at "+display.Path(entry),
 			operation.Kept("the command as it is"),
-			operation.FixText("move it aside"),
+			operation.MoveAsideFix(entry),
 		)
 	}
 	link, err := os.Readlink(entry)

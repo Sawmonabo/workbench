@@ -73,6 +73,16 @@ func FixPath(path string, words ...string) Part {
 	return fixLine(shellWords(words) + " " + shellHomePath(path))
 }
 
+// FixPaths is [FixPath] for a command that ends in several paths, each
+// written as FixPath writes its one.
+func FixPaths(words []string, paths ...string) Part {
+	shown := make([]string, len(paths))
+	for i, path := range paths {
+		shown[i] = shellHomePath(path)
+	}
+	return fixLine(shellWords(words) + " " + strings.Join(shown, " "))
+}
+
 // FixText is a fix line already written: a command whose words are already
 // shell words, such as one led by [Context.WorkbenchCommand], or, where no
 // command exists, one short instruction ("move it aside").

@@ -532,7 +532,7 @@ func safeParent(path, current string, info os.FileInfo) error {
 	case current != path && !info.IsDir():
 		return Fail(ExitInvalid, "path", shown+" is a file, not a folder",
 			Cause("Workbench needs a folder there"),
-			moveAsideFix(current))
+			MoveAsideFix(current))
 	case !ownedByUserOrRoot(info) && stat != nil:
 		return Fail(
 			ExitInvalid,
@@ -635,7 +635,7 @@ func notFolderRefusal(category, path string, info os.FileInfo) error {
 		category,
 		display.Path(path)+" is "+fileKind(info)+", not a folder",
 		Cause("Workbench keeps its own files in a folder there"),
-		moveAsideFix(path),
+		MoveAsideFix(path),
 	)
 }
 

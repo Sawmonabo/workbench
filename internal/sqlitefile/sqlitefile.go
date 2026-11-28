@@ -195,6 +195,14 @@ func Remove(path string) error {
 	return nil
 }
 
+// RemoveFix is the fix line that deletes the closed database at path with
+// the files SQLite keeps beside it, as [Remove] does: rm -f, which passes
+// over each that is not there.
+func RemoveFix(path string) operation.Part {
+	return operation.FixPaths([]string{"rm", "-f"},
+		append([]string{path}, append(SideFiles(path), path+"-journal")...)...)
+}
+
 // openProblem is the operating system's reason SQLite could not open the
 // file at path, err being SQLite's CANTOPEN, which says only that it could
 // not (unable to open database file): SQLite opens a file for reading and

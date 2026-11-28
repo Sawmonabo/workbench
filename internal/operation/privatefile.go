@@ -425,7 +425,7 @@ func checkPrivateFile(path string) error {
 			ExitInvalid,
 			"state",
 			display.Path(path)+" is "+fileKind(info)+", not a file",
-			moveAsideFix(path),
+			MoveAsideFix(path),
 		)
 	}
 	if err := owned(path, info); err != nil {

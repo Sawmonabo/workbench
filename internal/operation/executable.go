@@ -106,7 +106,7 @@ func ownProgramRefusal(path, canonical, folder string, info os.FileInfo) error {
 		"tool",
 		display.Path(canonical)+" belongs to "+owner+", not to you",
 		Cause("Workbench runs a program in its own folders only when it is yours"),
-		moveAsideFix(moved),
+		MoveAsideFix(moved),
 	)
 }
 
@@ -272,7 +272,7 @@ func foreignToolRefusal(folder, path string, info os.FileInfo, install []Part) e
 // install, the lines that install the tool again.
 func moveToolAside(folder string, install []Part) Part {
 	return append(
-		fixLines{moveAsideFix(folder)},
+		fixLines{MoveAsideFix(folder)},
 		install...)
 }
 

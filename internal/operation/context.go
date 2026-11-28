@@ -461,7 +461,7 @@ func (c Context) ValidateTarget(path string) error {
 						display.Path(path)+" is in a project",
 						Cause(display.Path(parent)+" holds "+shellWord(marker)+
 							", and machine configuration stays out of projects"),
-						FixText("move "+shellHomePath(found)+" aside"),
+						MoveAsideFix(found),
 					)
 				} else if !errors.Is(err, fs.ErrNotExist) {
 					parts := unreachable(found, false, err)
@@ -535,7 +535,7 @@ func (c Context) ownFilesRefusal(path string) error {
 	if source := c.Native.Source; source != "" && (Within(source, path) || Within(path, source)) {
 		fix := moveFix(source, filepath.Join(filepath.Dir(path), filepath.Base(source)))
 		if Within(source, path) {
-			fix = moveAsideFix(source)
+			fix = MoveAsideFix(source)
 		}
 		return Fail(
 			ExitInvalid,

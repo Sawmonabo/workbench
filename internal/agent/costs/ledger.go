@@ -226,6 +226,15 @@ func openLedger(
 // waits for a lock another connection holds before it fails with BUSY.
 const busyTimeout = "5000"
 
+// moveDatabaseAside is the fix of a database at the ledger's path that is
+// not a ledger: an instruction, since it moves with whichever of its -wal
+// and -shm files are there when the line is typed, which this run's own
+// connection makes and removes, and a side file left behind would pair with
+// the ledger made in its place, which deletes it first.
+var moveDatabaseAside = operation.FixText(
+	"move it aside with its -wal and -shm files, when they are there",
+)
+
 func (l *Ledger) prepare(ctx context.Context, exists, upgrade bool) error {
 	if !exists {
 		return l.fileError(l.create(ctx))
@@ -236,7 +245,7 @@ func (l *Ledger) prepare(ctx context.Context, exists, upgrade bool) error {
 	}
 	if !made {
 		return ledgerProblem(operation.ExitInvalid, l.Path,
-			"not a Workbench costs ledger", operation.FixText("move it aside"))
+			"not a Workbench costs ledger", moveDatabaseAside)
 	}
 	version, err := meta(ctx, l.db, "schema_version")
 	if err != nil {

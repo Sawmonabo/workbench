@@ -295,7 +295,7 @@ func lockOpenRefusal(path string, err error) error {
 			"lock",
 			display.Path(path)+" is "+fileKind(info)+", not a lock file",
 			Cause("Workbench keeps a lock file there"),
-			moveAsideFix(path),
+			MoveAsideFix(path),
 		)
 	case int(stat.Uid) != os.Geteuid():
 		return Fail(ExitBlocked, "lock", headline,

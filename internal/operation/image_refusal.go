@@ -96,12 +96,12 @@ func (h holder) lost(what string) string {
 // moveAside is the fix of a file or link whose cause no command clears.
 const moveAside = "move it aside"
 
-// moveAsideFix is the fix line that moves path, a file, link or folder in
+// MoveAsideFix is the fix line that moves path, a file, link or folder in
 // the place Workbench needs, to a name beside it that nothing has: path with
 // .moved, or .moved-2 and on after it. mv -n replaces nothing, so a name
 // taken between the refusal and the move leaves path where it is, and the
 // command names it again.
-func moveAsideFix(path string) Part { return moveFix(path, path+".moved") }
+func MoveAsideFix(path string) Part { return moveFix(path, path+".moved") }
 
 // moveFix is the fix line that moves path to name, or, when name is taken,
 // to name with -2 and on after it, the first that nothing has.
@@ -327,7 +327,7 @@ func unreachable(path string, folder bool, err error) []Part {
 	case format != unix.S_IFDIR && (held != path || folder):
 		return []Part{
 			Cause(shown + " is " + kindName(format) + ", not a folder"),
-			moveAsideFix(held),
+			MoveAsideFix(held),
 		}
 	case !errors.Is(err, unix.EACCES):
 		return nil
@@ -488,7 +488,7 @@ func hardLinkRefusal(path string, links uint64) error {
 				"link",
 			)+" would keep the old content once Workbench writes a new file in its place",
 		),
-		FixText("remove the "+display.Plural(others, "other link")+", or move this one aside"),
+		ownNameFix(path),
 	)
 }
 

@@ -171,7 +171,7 @@ func finishCopy(ctx context.Context, home, moved, to string) error {
 			"the ledger at "+shown+" "+problem,
 			operation.Kept("the original at "+display.PathFrom(home, moved)),
 			operation.Line{Label: "next run", Text: "puts the original back and starts again"},
-			operation.FixText("delete "+shown),
+			sqlitefile.RemoveFix(to),
 		)
 	}
 	if err := os.Remove(moved); err != nil {
@@ -413,7 +413,7 @@ func leftCopy(home, part string) []operation.Part {
 	return []operation.Part{
 		operation.Line{Label: "copy", Text: "stays at " + display.PathFrom(home, part)},
 		operation.Line{Label: "next run", Text: "starts again from the original"},
-		operation.FixText("delete it"),
+		sqlitefile.RemoveFix(part),
 	}
 }
 
