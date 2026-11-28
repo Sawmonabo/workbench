@@ -570,6 +570,7 @@ func (cp *Checkpoint) applyImages(ctx context.Context, reverse, keepHeld bool) e
 		}
 		if sameImage(expected, desired) {
 			cp.journal.Known[i] = known
+			cp.journal.ObservedAttributes[i] = expected.Attributes
 			continue
 		}
 		cp.journal.Known[i] = outcomeUnknown
