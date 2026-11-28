@@ -2250,10 +2250,11 @@ synthetic answers.
   10 containers with no network: 52 target cases on macOS and 39 on each
   distribution ended as expected; the own-folder matrix matched a healthy
   home in 288 of 288 rows on each system; no capture held a token, an
-  attribute's value or an ACL entry. An apply that was stopped and run
-  again, then a file it wrote edited in place: the revert was refused for
-  the edit (exit 4), reverted once its `mv -n` line was typed (exit 0), and
-  the destination planned again (exit 0). A folder given another group after
+  attribute's value or an ACL entry. After an apply was stopped, a file it
+  wrote was edited in place and the apply was run again, the revert of the
+  second apply passed (exit 0); the revert of the first was refused for the
+  edit (exit 4), reverted once its `mv -n` line was typed (exit 0), and the
+  destination planned again (exit 0). A folder given another group after
   an apply stopped the revert (exit 4) with `sudo chgrp` and `sudo chmod
   02700` lines for a group the user is not in, which, run as root on both
   distributions, let the revert finish (exit 0). A file the revert had to
@@ -2273,6 +2274,8 @@ synthetic answers.
   extended attribute and hidden flag it had: the revert planned `~/dest/.zshrc
   lacks its ACL, extended attributes and hidden flag`, gave all three back
   (exit 0), planned again (exit 0), and the destination planned (exit 0).
+  The checkpoint each of these two reverts made, the one after the edit in
+  place and the one after the lacking file, planned its own revert (exit 0).
 
 ## Unqualified release gates
 
