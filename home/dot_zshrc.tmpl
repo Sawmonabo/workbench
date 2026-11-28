@@ -68,9 +68,11 @@ autoload -Uz compinit
 # End of Docker CLI completions
 
 # uv (Python package and project manager): defines its completion at runtime,
-# so it has to come after compinit.
+# so it has to come after compinit. --no-config keeps uv from reading the
+# settings of the folder the shell starts in, where a project that requires
+# another uv version would make it refuse and print an error at every start.
 if command -v uv &> /dev/null; then
-    eval "$(uv generate-shell-completion zsh)"
+    eval "$(uv --no-config generate-shell-completion zsh)"
 fi
 
 # Workbench: Tab completion for its commands and flags. The script is saved
