@@ -254,8 +254,12 @@ func (r *Result) SetError(err error) {
 	}
 	if problem.Code == ExitInterrupted {
 		problem.Category, problem.Message = "interrupted", "Operation interrupted"
+		// A run with writes of its own says what it kept; any other stops
+		// here, and doctor names what a stopped run can leave: an apply that
+		// did not finish, and folders migration 0007 has still to move.
 		problem.Body = Explain(
-			FixText("check any partial operation it recorded before running it again"),
+			Cause("a stopped run keeps what it finished"),
+			WorkbenchFix("doctor"),
 		)
 	}
 	if known, ok := errors.AsType[*Error](err); ok {
