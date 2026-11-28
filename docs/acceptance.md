@@ -2286,6 +2286,25 @@ synthetic answers.
   tier corrections left identical ledgers. The 585 macOS and 438 Ubuntu
   24.04 captures of the target cases were the same as those of commit
   2678dbf5, built with the earlier terminal libraries.
+- On November 28, 2026, with a build of commit 5f7f83bf by Go 1.26.8, which
+  holds `modernc.org/sqlite` v1.63.0 and the `modernc.org/libc` v1.80.1 and
+  `modernc.org/memory` v1.12.1 it names, on macOS 27.2 in disposable homes:
+  the build and the v0.1.32-rc.11 release (`modernc.org/sqlite` v1.62.0)
+  each upgraded a copy of a real version 6 ledger to version 7 (integrity
+  check `ok`, 206,794,752 bytes each). The two ledgers held the same rows
+  but for the times of the run itself (four `meta` rows and the `at` of two
+  `sign_ins` rows), and the eight totals reports (each tool by month, model,
+  account and project) printed the same bytes. With Bubble Tea v2.1.3 the
+  build drew the same 120 by 40 screens as the release with v2.1.2: the
+  costs tables of each tool (`agent costs --all`) and the Agent Guard view,
+  which differed only in its clock and the folder it named.
+- On November 28, 2026, on macOS 27.2 with a uv 0.13.9 from Homebrew and
+  Workbench's own uv 0.13.7: a zsh whose startup file held the two changed
+  lines, started in a project whose `pyproject.toml` requires uv 0.13.9, ran
+  Homebrew's uv, printed no error, defined uv's completion and held the
+  folder of Workbench's uv last on its path (entry 35 of 35); a uv command
+  that reads the project's settings exited 0. With the earlier lines the
+  same shell ran uv 0.13.7 and printed uv's refusal at its start (exit 2).
 
 ## Unqualified release gates
 
