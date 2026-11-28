@@ -169,11 +169,12 @@ func getRelease(
 // releaseAnswer is err, a download's failure from the release address
 // location, as a release's: a missing resource is a release that is not there
 // (release_unavailable, in the download's words). From GitHub (see
-// [fromGitHub]) a request past its limit says when to ask again (see
-// [retryLine]) and then login, the fix lines that raise the limit for that
-// request, none when a token would not; a refusal of the token sent, when
-// token is set, says to check it; any other refusal, and any other host's,
-// keeps the download's words.
+// [fromGitHub]) a request past its limit says when GitHub takes the next
+// (see [retryWhen]) and then login, the cause and fix lines that raise the
+// limit for that request, none when a token would not; a refusal of the
+// token sent, when token is set, says where the token came from and the
+// command that checks it; any other refusal, and any other host's, keeps the
+// download's words.
 func releaseAnswer(err error, location string, token bool, login []operation.Part) error {
 	status, ok := errors.AsType[*download.StatusError](err)
 	switch {
@@ -189,7 +190,8 @@ func releaseAnswer(err error, location string, token bool, login []operation.Par
 			"download",
 			"GitHub's request limit is used up for now",
 			append([]operation.Part{
-				operation.FixText(retryLine(status.Header, time.Now())),
+				operation.Cause("GitHub takes the next request " +
+					retryWhen(status.Header, time.Now())),
 			}, login...)...,
 		)
 	case token && (status.Status == http.StatusUnauthorized ||
@@ -198,8 +200,9 @@ func releaseAnswer(err error, location string, token bool, login []operation.Par
 			operation.ExitFailed,
 			"download",
 			fmt.Sprintf("GitHub refused the request (HTTP %d)", status.Status),
+			operation.Cause("Workbench sent the GitHub CLI's token, which gh auth token "+
+				"gives: GH_TOKEN or GITHUB_TOKEN when one is set, else gh's login"),
 			operation.Fix("gh", "auth", "status"),
-			operation.FixText("or check the GH_TOKEN and GITHUB_TOKEN variables"),
 		)
 	}
 	return err
@@ -215,12 +218,12 @@ func limited(status *download.StatusError) bool {
 				status.Header.Get("Retry-After") != "")
 }
 
-// retryLine is when GitHub, past a limit, accepts the next request, as header
-// says at now: Retry-After seconds from now, else, with no requests remaining,
-// the X-RateLimit-Reset time, rounded up to its minute on the machine's clock
-// ("wait until 7:42 AM"), and "wait a minute" when that is a minute or less
-// away or neither header says.
-func retryLine(header http.Header, now time.Time) string {
+// retryWhen is when GitHub, past a limit, accepts the next request, as
+// header says at now: Retry-After seconds from now, else, with no requests
+// remaining, the X-RateLimit-Reset time, rounded up to its minute on the
+// machine's clock ("after 7:42 AM"), and "in a minute" when that is a minute
+// or less away or neither header says.
+func retryWhen(header http.Header, now time.Time) string {
 	var until time.Time
 	if seconds, err := strconv.ParseInt(header.Get("Retry-After"), 10, 64); err == nil {
 		until = now.Add(time.Duration(seconds) * time.Second)
@@ -230,12 +233,12 @@ func retryLine(header http.Header, now time.Time) string {
 		}
 	}
 	if until.Sub(now) <= time.Minute {
-		return "wait a minute"
+		return "in a minute"
 	}
 	if minute := until.Truncate(time.Minute); minute.Before(until) {
 		until = minute.Add(time.Minute)
 	}
-	return "wait until " + display.Clock(until, now)
+	return "after " + display.Clock(until, now)
 }
 
 // fromGitHub reports whether location is on a GitHub host Workbench
@@ -255,33 +258,39 @@ type githubAuth struct {
 	gh    bool
 }
 
-// login is the fix lines that raise GitHub's limit for a request sent as auth
-// says: none once a token was sent, gh auth login when gh is on PATH, else
-// how to install gh with the package manager Workbench uses here, apt, dnf
-// (from EPEL, as the epel step turns on) or Homebrew, or from its site when
-// none is found, then gh auth login.
+// login is the cause and fix lines that raise GitHub's limit for a request
+// sent as auth says: none once a token was sent; else the cause that
+// Workbench asks with the GitHub CLI's login, which raises it, and gh auth
+// login, after, when gh is not on PATH, the commands that install gh with
+// the package manager Workbench uses here, apt, dnf (from EPEL, as the epel
+// step turns on) or Homebrew, or, when none is found, its site in the cause.
 func (auth githubAuth) login() []operation.Part {
-	switch {
-	case auth.token != "":
+	if auth.token != "" {
 		return nil
-	case auth.gh:
-		return []operation.Part{operation.FixText("or gh auth login")}
 	}
-	install := []operation.Part{operation.FixText("or install gh from https://cli.github.com")}
+	const raises = "Workbench asks with the GitHub CLI's login, which raises the limit"
+	if auth.gh {
+		return []operation.Part{operation.Cause(raises), operation.Fix("gh", "auth", "login")}
+	}
+	cause := operation.Cause(raises + "; gh installs from https://cli.github.com")
+	var install []operation.Part
 	switch platform.PackageManager() {
 	case "apt":
-		install = []operation.Part{operation.FixText("or sudo apt-get install gh")}
+		install = []operation.Part{operation.Fix("sudo", "apt-get", "install", "gh")}
 	case "dnf":
 		install = []operation.Part{
-			operation.FixText("or sudo dnf install epel-release"),
-			operation.FixText("then sudo dnf install gh"),
+			operation.Fix("sudo", "dnf", "install", "epel-release"),
+			operation.Fix("sudo", "dnf", "install", "gh"),
 		}
 	default:
 		if _, err := operation.FindExecutable("brew", os.Getenv("PATH"), nil); err == nil {
-			install = []operation.Part{operation.FixText("or brew install gh")}
+			install = []operation.Part{operation.Fix("brew", "install", "gh")}
 		}
 	}
-	return append(install, operation.FixText("then gh auth login"))
+	if len(install) > 0 {
+		cause = operation.Cause(raises)
+	}
+	return append(append([]operation.Part{cause}, install...), operation.Fix("gh", "auth", "login"))
 }
 
 // githubToken is how Workbench asks GitHub's API: with the GitHub CLI's

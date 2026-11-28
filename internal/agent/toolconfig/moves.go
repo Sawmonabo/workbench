@@ -86,15 +86,11 @@ func (m Move) Explain(home string) []operation.Warning {
 	var warnings []operation.Warning
 	if m.Source != "" {
 		where, shown := m.Source, display.PathFrom(home, m.Default)
-		fix := []operation.Part{
-			operation.Fix("unset", m.Variable),
-			operation.FixText("or set it to " + shown),
-		}
+		fix := []operation.Part{operation.Fix("unset", m.Variable)}
 		if m.Source != "the environment" {
 			where = display.PathFrom(home, m.Source)
 			fix = []operation.Part{
-				operation.FixText("remove it from that file"),
-				operation.FixText("or set it there to " + shown),
+				operation.FixText("remove it from that file, or set it there to " + shown),
 			}
 		}
 		warnings = append(warnings, operation.Warn(
