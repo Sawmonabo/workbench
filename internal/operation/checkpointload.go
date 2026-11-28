@@ -243,7 +243,7 @@ func loadCheckpoint(c Context, directory string) (*Checkpoint, error) {
 	if err := cp.loadImages(); err != nil {
 		return nil, err
 	}
-	if err := validateChanges(c, cp.changes); err != nil {
+	if err := validateRecorded(c, cp.changes); err != nil {
 		return nil, err
 	}
 	// An interrupted save can tear the slot it was writing. saveJournal syncs
@@ -274,7 +274,7 @@ func loadCheckpoint(c Context, directory string) (*Checkpoint, error) {
 			cp.changes[i].After = cp.changes[i].Before
 		}
 	}
-	if err := validateChanges(c, cp.changes); err != nil {
+	if err := validateRecorded(c, cp.changes); err != nil {
 		return nil, err
 	}
 	for i, change := range cp.changes {

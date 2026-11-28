@@ -238,7 +238,21 @@ func ownFolderRefusal(path string, image Image, planned bool) error {
 	return Fail(ExitBlocked, "checkpoint", headline, parts...)
 }
 
+// validateChanges checks the changes of a plan or a finished write, and
+// that Workbench can give each image its group (validateImageGroup).
 func validateChanges(c Context, changes []TargetChange) error {
+	return validateImages(c, changes, true)
+}
+
+// validateRecorded is validateChanges for the changes a saved checkpoint
+// holds, but for the groups: a revert checks the group of each image it is
+// about to write (validateRecordedGroup), so an image it does not write
+// never stops it.
+func validateRecorded(c Context, changes []TargetChange) error {
+	return validateImages(c, changes, false)
+}
+
+func validateImages(c Context, changes []TargetChange, groups bool) error {
 	if len(changes) > MaxCheckpointTargets {
 		return Fail(ExitBlocked, "checkpoint", "An apply can change at most 256 files")
 	}
@@ -267,7 +281,11 @@ func validateChanges(c Context, changes []TargetChange) error {
 			if err := image.validate(c, change.Path); err != nil {
 				return err
 			}
-			if err := validateImageGroup(c, change.Path, image); err != nil {
+			err := groupGiven(change.Path, image)
+			if groups {
+				err = validateImageGroup(c, change.Path, image)
+			}
+			if err != nil {
 				return err
 			}
 			total += len(image.Data) + len(image.Link) + len(image.ACL)

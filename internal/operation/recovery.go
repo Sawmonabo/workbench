@@ -100,6 +100,15 @@ func (cp *Checkpoint) preflight(reverse bool) (map[int]string, error) {
 		if current[i], err = ReadImage(c, change.Path); err != nil {
 			return nil, err
 		}
+		if cp.restoring {
+			desired := change.After
+			if reverse {
+				desired = change.Before
+			}
+			if err = validateRecordedGroup(c, change.Path, desired); err != nil {
+				return nil, err
+			}
+		}
 		_, lacks := lacksOnly(current[i], cp.expectedImage(i))
 		switch {
 		case cp.journal.Known[i] == outcomeUnknown && cp.confirm(i, current[i]):
@@ -264,7 +273,13 @@ func folderFixes(c Context, path string, current, expected Image) []Part {
 	}
 	fixes := acls
 	if *current.Group != *expected.Group {
-		fixes = append(fixes, FixText("chgrp "+groupName(*expected.Group)+" "+shown))
+		// Only a member of a group may give it, so root gives one the user
+		// is not in.
+		chgrp := "chgrp "
+		if member, err := canSetGroup(*expected.Group); err == nil && !member {
+			chgrp = "sudo chgrp "
+		}
+		fixes = append(fixes, FixText(chgrp+groupName(*expected.Group)+" "+shown))
 		modeChanges = true
 	}
 	if modeChanges {
@@ -604,9 +619,16 @@ func Recover(
 			if !cp.journal.RecoveryCreated {
 				cp.journal.PairPost = append([]targetOutcome{}, cp.journal.Known...)
 				for i, known := range cp.journal.PairPost {
-					if known == outcomeBefore {
+					switch known {
+					case outcomeBefore:
 						cp.changes[i].After = cp.changes[i].Before
 						cp.journal.PostAttributes[i] = cp.changes[i].Before.Attributes
+					case outcomeUnknown:
+						// Preflight took the target as moved aside, so what the
+						// apply left there cannot be told: the pair keeps the
+						// image the apply approved, as for one known written.
+						cp.journal.PairPost[i] = outcomeAfter
+					case outcomeAfter:
 					}
 				}
 			}

@@ -46,11 +46,16 @@ func trustedExecutable(path string, excluded, own []string) (string, error) {
 	}
 	canonical, err := filepath.EvalSymlinks(path)
 	if err != nil {
+		cause := FileReason(path, err)
+		// EvalSymlinks names the first part of path it could not read.
+		if problem, ok := errors.AsType[*fs.PathError](err); ok && problem.Path != path {
+			cause = FileError(problem.Path, err)
+		}
 		return "", Fail(
 			ExitBlocked,
 			"dependency",
 			"Cannot find the program "+display.Path(path),
-			Cause(FileReason(path, err).Error()),
+			Cause(cause.Error()),
 		)
 	}
 	for _, candidate := range []string{path, canonical} {

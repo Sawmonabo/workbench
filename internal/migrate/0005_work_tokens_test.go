@@ -175,6 +175,7 @@ func runAll(t *testing.T, l Locations) []string {
 		l,
 		nil,
 		func(line string) { said = append(said, line) },
+		Sentence,
 	); err != nil {
 		t.Fatalf("Run: %v (said %q)", err, said)
 	}
@@ -194,6 +195,7 @@ func assertUntouched(t *testing.T, l Locations, machine, env string) {
 		l,
 		nil,
 		func(line string) { said = append(said, line) },
+		Sentence,
 	); err == nil {
 		t.Error("Run succeeded with 0005 in conflict")
 	}

@@ -13,20 +13,35 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-func validateImageGroup(c Context, path string, image Image) error {
-	if image.Kind == ImageAbsent {
-		return nil
-	}
-	if image.Group == nil {
+// groupGiven refuses an image of path that is there and names no group.
+func groupGiven(path string, image Image) error {
+	if image.Kind != ImageAbsent && image.Group == nil {
 		return Fail(ExitInvalid, "image", "An image of "+display.Path(path)+" has no group")
 	}
-	permitted, err := canSetGroup(*image.Group)
-	if err != nil {
+	return nil
+}
+
+// groupSettable reports whether Workbench can give a file it writes at path
+// group: the user is a member of it, or a new file there gets it.
+func groupSettable(c Context, path string, group uint32) (bool, error) {
+	permitted, err := canSetGroup(group)
+	if err != nil || permitted {
+		return permitted, err
+	}
+	inherited, err := creationGroup(c, path)
+	return err == nil && inherited == group, nil
+}
+
+// validateImageGroup refuses an image of path, read from the target or
+// planned from it, whose group Workbench could not give a file it writes
+// there (groupSettable): the target gets a group of the user's first.
+func validateImageGroup(c Context, path string, image Image) error {
+	if err := groupGiven(path, image); err != nil || image.Kind == ImageAbsent {
 		return err
 	}
-	if !permitted {
-		inherited, inheritErr := creationGroup(c, path)
-		permitted = inheritErr == nil && inherited == *image.Group
+	permitted, err := groupSettable(c, path, *image.Group)
+	if err != nil {
+		return err
 	}
 	if !permitted {
 		h := replacedFile
@@ -44,6 +59,41 @@ func validateImageGroup(c Context, path string, image Image) error {
 		)
 	}
 	return nil
+}
+
+// validateRecordedGroup is validateImageGroup for an image a checkpoint
+// holds, which a revert is about to write at path. A new file there got its
+// group when the checkpoint was made; where the folder above gives another
+// now and the user is not a member, no change to the target clears that:
+// the folder gets the group back, from root, since only a member may give
+// it, and the set-group-ID bit where a new file takes the folder's group
+// only with it.
+func validateRecordedGroup(c Context, path string, image Image) error {
+	if err := groupGiven(path, image); err != nil || image.Kind == ImageAbsent {
+		return err
+	}
+	permitted, err := groupSettable(c, path, *image.Group)
+	if err != nil || permitted {
+		return err
+	}
+	folder, stat, err := creationParent(c, path)
+	if err != nil {
+		return err
+	}
+	group := groupName(*image.Group)
+	fixes := fixLines{FixPath(folder, "sudo", "chgrp", group)}
+	stat.Gid = *image.Group
+	if inheritedGroup(stat) != *image.Group {
+		fixes = append(fixes, FixPath(folder, "sudo", "chmod", "g+s"))
+	}
+	return Fail(
+		ExitBlocked,
+		"metadata",
+		display.Path(path)+" needs group "+group,
+		Cause("you are not a member of it, and "+display.Path(folder)+
+			" does not give a new file that group"),
+		fixes,
+	)
 }
 
 // ImageWithGroup makes group ownership explicit without granting ownership

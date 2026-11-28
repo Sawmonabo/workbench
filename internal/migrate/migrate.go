@@ -197,7 +197,13 @@ func due(f Finding) bool { return f.Status == Pending || f.Status == Unfinished 
 // others still run; the error then names those that didn't finish. wanted
 // names the migrations the caller expects (see [Probe]); one this binary
 // doesn't know is named, and the run then fails as blocked.
-func Run(ctx context.Context, l Locations, wanted []string, say func(string)) error {
+func Run(
+	ctx context.Context,
+	l Locations,
+	wanted []string,
+	say func(string),
+	refusal func(error) string,
+) error {
 	say("checking")
 	newer := unknown(wanted)
 	for _, id := range newer {
@@ -247,7 +253,7 @@ func Run(ctx context.Context, l Locations, wanted []string, say func(string)) er
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if err := runOne(ctx, l, f, say); err != nil {
+		if err := runOne(ctx, l, f, say, refusal); err != nil {
 			failed = append(failed, Refused{Finding: f, Err: err})
 		}
 	}
@@ -283,7 +289,13 @@ func conflicts(findings []Finding, say func(string)) []Refused {
 
 // runOne runs one migration and says how it ended; the error is why it didn't
 // finish.
-func runOne(ctx context.Context, l Locations, f Finding, say func(string)) error {
+func runOne(
+	ctx context.Context,
+	l Locations,
+	f Finding,
+	say func(string),
+	refusal func(error) string,
+) error {
 	say(f.ID + ": " + f.Doing)
 	left, err := f.Run(ctx, l)
 	switch {
@@ -295,7 +307,7 @@ func runOne(ctx context.Context, l Locations, f Finding, say func(string)) error
 	}
 	if err != nil {
 		for _, part := range Parts(err) {
-			say(f.ID + ": " + strings.Join(strings.Fields(part.Error()), " "))
+			say(f.ID + ": " + refusal(part))
 		}
 		return err
 	}
@@ -342,12 +354,44 @@ func unfinished(refused []Refused) error {
 	names := strings.Join(ids, ", ")
 	summary := operation.Fail(operation.ExitBlocked, "migrate", names+" didn't finish",
 		operation.Cause("the output above says why"),
-		operation.Line{Label: "next run", Text: "the next apply tries again"})
+		nextRun(refused))
 	if conflict {
 		summary = operation.Fail(operation.ExitConflict, "conflict", names+" can't finish",
 			operation.Cause("the output above says what each leaves and how to clear it"))
 	}
 	return &NotFinished{Refused: refused, summary: summary}
+}
+
+// Sentence is a refusal as one progress line, with its cause and fix: for a
+// run whose progress lines are all it prints of a refusal, the apply's step.
+func Sentence(err error) string { return strings.Join(strings.Fields(err.Error()), " ") }
+
+// Headline is a refusal's headline alone: for a run that shows each refusal
+// afterwards with its cause and fix lines, workbench migrate.
+func Headline(err error) string {
+	headline, _ := operation.Explained(err)
+	return headline
+}
+
+// NextRun says when the migrations u names run again: at the next apply,
+// which for one whose refusal gives fix lines is the one after they are done.
+func (u *NotFinished) NextRun() operation.Line {
+	return nextRun(u.Refused)
+}
+
+func nextRun(refused []Refused) operation.Line {
+	text := "the next apply tries again"
+	for _, r := range refused {
+		if r.Err == nil {
+			continue
+		}
+		for _, part := range Parts(r.Err) {
+			if _, body := operation.Explained(part); len(body.Fix) > 0 {
+				text = "the next apply tries again, once the fixes above are done"
+			}
+		}
+	}
+	return operation.Line{Label: "next run", Text: text}
 }
 
 // Parts is err as the refusals it joins (see [errors.Join]), each as it was

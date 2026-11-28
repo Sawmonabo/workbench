@@ -73,7 +73,10 @@ func migrateCommand(o *options) *cobra.Command {
 				return err
 			}
 			wanted := strings.Fields(os.Getenv("WORKBENCH_MIGRATIONS"))
-			return migrate.Run(cmd.Context(), locations, wanted, sayMigration(cmd.OutOrStdout()))
+			return migrate.Run(
+				cmd.Context(), locations, wanted,
+				sayMigration(cmd.OutOrStdout()), migrate.Sentence,
+			)
 		},
 	)
 	return cmd
@@ -205,7 +208,8 @@ func (o *options) migrateApply(
 			return migrate.Plan(preview.Scope, current, migrate.Check(current)), nil
 		},
 		func(*operation.Mutation) error {
-			return migrate.Run(cmd.Context(), locations, nil, say)
+			// Each refusal follows as a result with its cause and fix lines.
+			return migrate.Run(cmd.Context(), locations, nil, say, migrate.Headline)
 		},
 	)
 	if refused, ok := errors.AsType[*migrate.NotFinished](err); ok {
@@ -255,7 +259,7 @@ func refusedLines(refused *migrate.NotFinished) ([]operation.Component, error) {
 		operation.Cause("each migration marked " + strings.Join(marks, " or ") + " says why"),
 	}
 	if operation.ExitCode(refused) != operation.ExitConflict {
-		parts = append(parts, operation.Line{Label: "next run", Text: "the next apply tries again"})
+		parts = append(parts, refused.NextRun())
 	}
 	return lines, operation.Fail(
 		operation.ExitCode(refused),
