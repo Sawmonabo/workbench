@@ -84,8 +84,15 @@ func writeStyled(b *strings.Builder, width, indent int, text string, style lipgl
 
 // hanging is text after lead, word-wrapped to width with each line after the
 // first under the first's text, at least 10 cells of it, a word wider than
-// that treated as long says.
+// that treated as long says. In printed output (keepLong) a line that no
+// lead stands before, a result line in plain output, which draws no mark,
+// goes on markHang cells in, under where its text stands after a mark, so a
+// line it goes on to never starts where the next line does.
 func hanging(lead, text string, width int, long longWord) []string {
+	unmarked := lead == "" && long == keepLong
+	if unmarked {
+		lead = strings.Repeat(" ", markHang)
+	}
 	room := max(width-ansi.StringWidth(lead), 10)
 	if lead == "" {
 		room = max(width, 1)
@@ -94,8 +101,15 @@ func hanging(lead, text string, width int, long longWord) []string {
 	for i, line := range lines {
 		lines[i] = strings.TrimRight(line, " ")
 	}
-	return under(lead, lines)
+	lines = under(lead, lines)
+	if unmarked && len(lines) > 0 {
+		lines[0] = lines[0][markHang:]
+	}
+	return lines
 }
+
+// markHang is the cells a result line's mark and the space after it take.
+const markHang = 2
 
 // fixCommandLines is command after lead, a fix line, which a person copies
 // or types as one command. Printed output (keepLong) writes it whole on one
