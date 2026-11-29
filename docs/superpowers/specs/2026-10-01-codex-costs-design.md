@@ -380,7 +380,9 @@ as section 10 describes; there is no per-run `session` or `sweep` tag.
 
 ## 6. Hooks
 
-`home/private_dot_codex/private_hooks.json.tmpl` renders for every role: the
+`home/private_dot_codex/modify_private_hooks.json` merges the hooks of
+`home/.chezmoitemplates/codex-hooks.json.tmpl` into `~/.codex/hooks.json` for
+every role: the
 `SessionStart` and `SessionEnd` entries run `workbench agent costs ingest ||
 true` on the installed `workbench`'s absolute, single-quoted path in the
 apply's bin folder
@@ -388,6 +390,17 @@ apply's bin folder
 maximum). `render-check.sh`
 drops its "hooks.json deployed on personal" leak check. `.codex/hooks.json` is not listed in
 `home/.chezmoidata/role-targets.json`, so every role receives it.
+
+**Other tools' hooks stay.** Codex reads every hook from that one file, so
+other tools add theirs to it. The merge
+(`home/.chezmoitemplates/hooks-merge.json.tmpl`, which the Claude Code
+settings merge shares) puts Workbench's groups first under their events, in
+their order, and takes out every hook that runs `workbench agent costs` or
+`workbench agent guard` by any path, an older copy of one of them. Every
+other hook stays, also one in a group with such a copy, and so does every
+other event and key of the file. A file the merge changes nothing in is left
+byte for byte, and one that is not a JSON object fails the apply instead of
+being replaced. The plan labels the file `merged`.
 
 **Trust is written by Workbench, so Codex never asks.** Codex keys trust as
 `[hooks.state."<hooks.json path>:<event>:<group>:<handler>"]` with
@@ -417,15 +430,22 @@ symlinks resolved, the spelling a `CODEX_HOME` naming that folder gives,
 when it differs. Both name the one file the apply installs; a `$HOME` that
 names another folder adds no spelling. Rendered without the answer, as
 `render-check.sh` does, the merge uses the home chezmoi renders with.
-`modify_private_config.toml.tmpl` includes the rendered hooks.json,
-computes the hash of every handler in it and writes `trusted_hash` for each
-key, under each spelling, as a managed value, so whatever hooks Workbench
-installs are trusted on the same apply. A Codex release that changes the
+`modify_private_config.toml.tmpl` includes the hooks Workbench installs
+(`codex-hooks.json.tmpl`), computes the hash of every handler in them and
+writes `trusted_hash` for each key, under each spelling, as a managed value,
+so whatever hooks Workbench installs are trusted on the same apply. Their
+groups come first under each event, so their keys are the same whatever else
+the file holds. A Codex release that changes the
 rule leaves them `untrusted` until Workbench follows it, and the check below
 says so. The entry's `enabled` key stays the
 user's: a hook turned off in Codex (`enabled = false`) stays off across
-applies. The entries of a hook Workbench does not install, under either
-spelling, are dropped, so they do not stay trusted. A second apply changes
+applies. Workbench writes a `trusted_hash` for no other hook. The entry of
+a hook the owner or another tool put in the file is the owner's approval,
+given in Codex, and stays with the hook: the merge reads the file as the same
+apply leaves it (`codex-hooks-merged.json.tmpl` over the file in the
+destination) and keeps the entries at the places such hooks have there. An
+entry of that file, under either spelling, at a place where no hook sits is
+dropped, so nothing put there later runs unasked. A second apply changes
 nothing.
 `toolconfig.CodexHooks` reports a state per event, as Codex decides whether to run a
 hook (`discovery.rs`: enabled unless `enabled = false`, and trusted when the

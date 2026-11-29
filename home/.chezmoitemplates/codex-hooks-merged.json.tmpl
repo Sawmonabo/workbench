@@ -1,0 +1,34 @@
+{{- /* ~/.codex/hooks.json after the apply, as JSON: .live is the text the
+       file holds now (empty without one) and .root the template data. The
+       hooks Workbench installs (codex-hooks.json.tmpl) are merged into the
+       file's own by hooks-merge.json.tmpl; every other key of the file
+       stays. modify_private_hooks.json writes this, and
+       modify_private_config.toml.tmpl reads it to tell which of the file's
+       hooks are not Workbench's. Text that is not a JSON object, a hooks key
+       that is not one, or an event Workbench installs on that is not a list,
+       fails the apply instead of being replaced, and says so by the file's
+       name: config.toml renders first, and a parse error raised there would
+       name the wrong file. Python, which the config merge runs on, says
+       whether the text parses, since a template cannot ask without failing. */ -}}
+{{- $fix := "so Workbench leaves the file as it is: correct or remove it, then run the apply again" -}}
+{{- $text := .live | default "{}" -}}
+{{- $object := "import json, sys\ntry:\n    print(isinstance(json.loads(sys.argv[1]), dict), end='')\nexcept ValueError:\n    print(False, end='')\n" -}}
+{{- if ne (output "python3" "-c" $object $text) "True" -}}
+  {{- fail (printf "~/.codex/hooks.json is not a JSON object, %s" $fix) -}}
+{{- end -}}
+{{- $live := fromJson $text -}}
+{{- $own := dict -}}
+{{- if hasKey $live "hooks" -}}
+  {{- $own = get $live "hooks" -}}
+  {{- if not (kindIs "map" $own) -}}
+    {{- fail (printf "~/.codex/hooks.json: hooks is not a JSON object, %s" $fix) -}}
+  {{- end -}}
+{{- end -}}
+{{- $managed := includeTemplate "codex-hooks.json.tmpl" .root | fromJson -}}
+{{- range $event, $_ := $managed.hooks -}}
+  {{- if and (hasKey $own $event) (not (kindIs "slice" (get $own $event))) -}}
+    {{- fail (printf "~/.codex/hooks.json: hooks.%s is not a list, %s" $event $fix) -}}
+  {{- end -}}
+{{- end -}}
+{{- $hooks := includeTemplate "hooks-merge.json.tmpl" (dict "managed" $managed.hooks "live" $own) | fromJson -}}
+{{- toJson (set (deepCopy $live) "hooks" $hooks) -}}

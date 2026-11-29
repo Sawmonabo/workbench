@@ -83,7 +83,7 @@ Files                                       select to see the diff
 > Claude Code settings  +14 −16
     ~/.claude/settings.json · your own settings kept
   Codex hooks  +14 −0
-    ~/.codex/hooks.json · owned by Workbench
+    ~/.codex/hooks.json · your own settings kept
 Will run
       AI safety settings  always
         Claude Code and Codex stay on your approved rules
@@ -247,8 +247,8 @@ checked and its script runs normally. The plan never blocks on a probe.
   at all nothing has ever been decided: no step is marked new and the first
   apply shows the checklist once. All three are written only after an approved
   apply, never by `--dry-run`.
-- Merge-managed files (modify templates: Claude Code settings, Codex config,
-  VS Code settings) keep the owner's own keys. Claude Code and Codex rewrite
+- Merge-managed files (modify templates: Claude Code settings, Codex config
+  and hooks, VS Code settings) keep the owner's own keys. Claude Code and Codex rewrite
   them constantly, so an edit outside Workbench on one never forces the
   checklist, and the view labels them `merged`. A file Workbench writes whole
   is `owned`.

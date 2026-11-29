@@ -41,8 +41,9 @@ type Edit struct {
 	Description string `json:"description"`
 	Summary     string `json:"summary,omitempty"`
 	// Merged marks a file native merges into (a modify template: Claude Code
-	// settings, Codex config, VS Code settings), which keeps the owner's own
-	// keys; every other file is owned, written whole by Workbench.
+	// settings, Codex config and hooks, VS Code settings, the git ignore),
+	// which keeps the owner's own keys; every other file is owned, written
+	// whole by Workbench.
 	Merged bool `json:"merged,omitempty"`
 	// Folder marks a folder. A folder Workbench merely creates is a consequence
 	// of the files in it, so the plan view leaves it out; see [Edit.Listed].

@@ -1,0 +1,14 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Codex reads its hooks from this file, and other tools add their own
+       to it. The hooks Workbench installs are merged in
+       (codex-hooks-merged.json.tmpl): they come first under their events and
+       replace older copies of themselves, and every other hook, event and key
+       of the file stays. When the merge changes no value the file is left
+       exactly as it was written, key order included. A file that is not a
+       JSON object fails the apply instead of being replaced. */ -}}
+{{- $merged := includeTemplate "codex-hooks-merged.json.tmpl" (dict "root" . "live" .chezmoi.stdin) | fromJson -}}
+{{- if and .chezmoi.stdin (eq (toJson $merged) (.chezmoi.stdin | fromJson | toJson)) -}}
+{{ .chezmoi.stdin }}
+{{- else -}}
+{{ toPrettyJson $merged }}
+{{- end -}}

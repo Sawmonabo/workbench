@@ -24,19 +24,30 @@ import tomllib
 
 MANAGED = {{ includeTemplate "codex-config.toml.tmpl" . | toJson }}
 
-# The hooks.json chezmoi writes beside this file, and the spellings of its
-# path Codex keys trust by: ~/.codex/hooks.json with ~ as $HOME is set, which
-# Codex uses while CODEX_HOME is unset, then that file with its symlinks
-# resolved, which a CODEX_HOME naming this folder gives, when it differs
-# (toolconfig.CodexHooksFiles, the codex_hooks_files answer; without the
-# answer, the home chezmoi renders with). Codex runs a hook from hooks.json
+# The hooks.json chezmoi merges beside this file (modify_private_hooks.json),
+# and the spellings of its path Codex keys trust by: ~/.codex/hooks.json with
+# ~ as $HOME is set, which Codex uses while CODEX_HOME is unset, then that file
+# with its symlinks resolved, which a CODEX_HOME naming this folder gives, when
+# it differs (toolconfig.CodexHooksFiles, the codex_hooks_files answer; without
+# the answer, the home chezmoi renders with). Codex runs a hook from hooks.json
 # only when [hooks.state."<path>:<event>:<group>:<handler>"] holds its
 # trusted_hash, so every hook Workbench installs gets that trusted_hash here,
 # under each spelling, as a managed value and Codex never asks. The entry's
 # enabled key is the user's: a hook turned off in Codex stays off across
-# applies. The entries of a hook Workbench does not install are dropped, so
-# they do not stay trusted.
+# applies. Workbench writes a trusted_hash for no other hook. The file also
+# holds hooks the owner or another tool put there, which stay in it; the
+# approval Codex recorded for one is the owner's and stays with it, at the
+# place the hook has in MERGED_HOOKS, the file as the same apply leaves it. An
+# entry at a place of that file where no hook sits is dropped, so nothing put
+# there later runs unasked.
 HOOKS = json.loads({{ includeTemplate "codex-hooks.json.tmpl" . | toJson }})
+{{- $liveHooks := "" }}
+{{- with joinPath .chezmoi.destDir ".codex" "hooks.json" }}
+{{-   if stat . }}
+{{-     $liveHooks = include . }}
+{{-   end }}
+{{- end }}
+MERGED_HOOKS = json.loads({{ includeTemplate "codex-hooks-merged.json.tmpl" (dict "root" . "live" $liveHooks) | toJson }})
 HOOKS_FILES = {{ get . "codex_hooks_files" | default (list (printf "%s/.codex/hooks.json" .chezmoi.homeDir)) | toJson }}
 HOOK_EVENTS = {
     "PreToolUse": "pre_tool_use", "PermissionRequest": "permission_request",
@@ -235,6 +246,25 @@ def hook_keys():
     }
 
 
+def kept_keys():
+    """The [hooks.state] keys of the hooks MERGED_HOOKS holds beside Workbench's,
+    one per HOOKS_FILES spelling: the places whose entries are the owner's own
+    approvals. An event Codex added since is spelled as Codex spells the others."""
+    return {
+        "{}:{}:{}:{}".format(path, event_label(event), group_index, handler_index)
+        for event, groups in MERGED_HOOKS.get("hooks", {}).items()
+        if isinstance(groups, list)
+        for group_index, group in enumerate(groups)
+        if isinstance(group, dict) and isinstance(group.get("hooks"), list)
+        for handler_index, _ in enumerate(group["hooks"])
+        for path in HOOKS_FILES
+    } - hook_keys()
+
+
+def event_label(event):
+    return HOOK_EVENTS.get(event) or re.sub(r"(?<!^)(?=[A-Z])", "_", event).lower()
+
+
 def trust_tables():
     """The managed [hooks.state] entries of every hook in HOOKS, one per HOOKS_FILES spelling."""
     lines = []
@@ -279,7 +309,7 @@ def main():
     hooks = document.get("hooks")
     state = hooks.get("state") if isinstance(hooks, dict) else None
     if isinstance(state, dict):
-        current = hook_keys()
+        current = hook_keys() | kept_keys()
         ours = tuple(path + ":" for path in HOOKS_FILES)
         for key in [key for key in state if key.startswith(ours) and key not in current]:
             del state[key]

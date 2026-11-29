@@ -126,7 +126,7 @@ fi
 # replaced by a generated body. This reuses the native render fixture, not a
 # separate per-script test suite.
 echo "==> [$role/$mode] malformed-input preservation"
-for relative in .codex/config.toml .claude/settings.json 'Library/Application Support/Code/User/settings.json' .config/Code/User/settings.json; do
+for relative in .codex/config.toml .codex/hooks.json .claude/settings.json 'Library/Application Support/Code/User/settings.json' .config/Code/User/settings.json; do
     target="$dest/$relative"
     [ -f "$target" ] || continue
     cp "$target" "$tmp/valid-config"
@@ -142,10 +142,13 @@ done
 # Data-loss safeguard: the Codex and Claude modify templates once silently
 # dropped user-authored config (a Codex key inside a managed table, an inline
 # [[hooks.PreToolUse]] rule, a user SessionStart hook in Claude settings),
-# which are executable hooks the user wrote. Render over a synthetic live file,
-# require every one to survive, and require a second render to be byte-identical.
+# which are executable hooks the user wrote, and the apply once wrote Codex's
+# hooks.json whole, deleting every hook another tool had put in it. Render over
+# a synthetic live file, require every one to survive, and require a second
+# render to be byte-identical.
 echo "==> [$role/$mode] user config survives the codex and claude merges"
 cp "$dest/.codex/config.toml" "$tmp/codex-valid"
+cp "$dest/.codex/hooks.json" "$tmp/codex-hooks-valid"
 cp "$dest/.claude/settings.json" "$tmp/claude-valid"
 cat > "$dest/.codex/config.toml" <<'LIVE'
 default_tools_approval_mode = "prompt"
@@ -163,30 +166,86 @@ matcher = "Bash"
 type = "command"
 command = "echo user-pretool"
 LIVE
-# Unauthorized-execution safeguard: Codex runs a hook in the hooks.json
-# Workbench installs without asking once config.toml records its hash under
-# its key, so a trust entry there for a hook Workbench does not install (a
-# Stop hook here) must be dropped; a trust entry for another file is the
-# user's own approval and stays.
+# Unauthorized-execution safeguard: Codex runs a hook in hooks.json without
+# asking once config.toml records its hash under the key of its place, and
+# Workbench records that for its own hooks only. The file below holds a Stop
+# hook of the owner's, whose approval is the owner's and stays, like one for
+# another file; an approval at a place where no hook sits (a SubagentStop one
+# here) must be dropped, so nothing put there later runs unasked, and no hook
+# of the owner's may gain an approval it did not have (the SessionStart ones).
 codex_hooks="$("${chez[@]}" execute-template '{{ .chezmoi.homeDir }}')/.codex/hooks.json"
-printf '\n[hooks.state."%s:stop:0:0"]\ntrusted_hash = "sha256:%064d"\n\n[hooks.state."/elsewhere/.codex/hooks.json:stop:0:0"]\ntrusted_hash = "sha256:%064d"\n' \
-    "$codex_hooks" 0 0 >> "$dest/.codex/config.toml"
+printf '\n[hooks.state."%s:stop:0:0"]\ntrusted_hash = "sha256:%064d"\n\n[hooks.state."%s:subagent_stop:0:0"]\ntrusted_hash = "sha256:%064d"\n\n[hooks.state."/elsewhere/.codex/hooks.json:stop:0:0"]\ntrusted_hash = "sha256:%064d"\n' \
+    "$codex_hooks" 0 "$codex_hooks" 0 0 >> "$dest/.codex/config.toml"
+# Codex's hooks.json as other tools leave it: a hook of the owner's ahead of
+# Workbench's, a copy of a managed hook from another folder (different
+# timeout), which must be replaced and not kept beside the current one, a
+# group that holds such a copy and a hook of the owner's, which keeps the
+# owner's, an event Workbench installs nothing on, and a key of the owner's.
+printf '%s\n' '{"description":"user-key","hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo user-start-codex"}]},{"hooks":[{"type":"command","command":"/old/workbench agent costs ingest","timeout":1}]},{"matcher":"^compact$","hooks":[{"type":"command","command":"/old/workbench agent guard session codex","timeout":9},{"type":"command","command":"echo user-mixed-codex"}]}],"Stop":[{"hooks":[{"type":"command","command":"echo user-stop-codex"}]}]}}' > "$dest/.codex/hooks.json"
 # The second SessionStart group is another copy of the managed hook (different
 # timeout); it must be replaced, not kept beside the current one. The same
 # holds for a guard PreToolUse hook from another folder, and the hook of the
 # user's in its group stays, like the user's own group next to it.
 printf '%s\n' '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo user-start"}]},{"hooks":[{"type":"command","command":"~/.local/bin/workbench agent costs ingest","timeout":1}]}],"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"/old/workbench agent guard pre","timeout":9},{"type":"command","command":"echo user-bash-pretool"}]},{"matcher":"Edit","hooks":[{"type":"command","command":"echo user-edit-pretool"}]}]}}' > "$dest/.claude/settings.json"
-for relative in .codex/config.toml .claude/settings.json; do
+# config.toml renders ahead of hooks.json, as an apply writes them, and reads
+# the places the hooks will have from the hooks.json still unmerged.
+for relative in .codex/config.toml .claude/settings.json .codex/hooks.json; do
     "${chez[@]}" cat "$dest/$relative" > "$tmp/merge-1" || { echo "MERGE FAIL: $relative did not render"; fail=1; continue; }
     cp "$tmp/merge-1" "$dest/$relative"
     "${chez[@]}" cat "$dest/$relative" > "$tmp/merge-2" || { echo "MERGE FAIL: $relative second render failed"; fail=1; continue; }
     cmp -s "$tmp/merge-1" "$tmp/merge-2" || { echo "MERGE FAIL: $relative is not idempotent"; fail=1; }
 done
+# The approvals config.toml kept were read from the unmerged hooks.json; the
+# merged one must give the same file.
+"${chez[@]}" cat "$dest/.codex/config.toml" > "$tmp/merge-2" || { echo 'MERGE FAIL: .codex/config.toml did not render over the merged hooks.json'; fail=1; }
+cmp -s "$dest/.codex/config.toml" "$tmp/merge-2" || { echo 'MERGE FAIL: .codex/config.toml changes once hooks.json is merged'; fail=1; }
 for kept in 'default_tools_approval_mode = "prompt"' 'view_image = true' 'example.invalid' 'echo user-pretool'; do
     grep -qF -- "$kept" "$dest/.codex/config.toml" || { echo "MERGE FAIL: codex config lost $kept"; fail=1; }
 done
-grep -qF "\"$codex_hooks:stop:0:0\"" "$dest/.codex/config.toml" && { echo 'MERGE FAIL: codex config kept the trust of a hook Workbench does not install'; fail=1; }
+grep -qF "\"$codex_hooks:subagent_stop:0:0\"" "$dest/.codex/config.toml" && { echo 'MERGE FAIL: codex config kept the trust of a place in hooks.json where no hook sits'; fail=1; }
+grep -qF "\"$codex_hooks:stop:0:0\"" "$dest/.codex/config.toml" || { echo "MERGE FAIL: codex config lost the owner's approval of a hook still in hooks.json"; fail=1; }
 grep -qF '"/elsewhere/.codex/hooks.json:stop:0:0"' "$dest/.codex/config.toml" || { echo 'MERGE FAIL: codex config lost the trust of a hook in another file'; fail=1; }
+python3 - "$dest/.codex" "$codex_hooks" <<'PY' || fail=1
+import json, re, sys, tomllib
+codex, path = sys.argv[1:]
+merged = json.load(open(codex + "/hooks.json"))
+hooks = merged.get("hooks", {})
+state = tomllib.load(open(codex + "/config.toml", "rb")).get("hooks", {}).get("state", {})
+ours = re.compile(r"workbench'? agent (costs|guard)( |$)")
+bad = 0
+def fail(message):
+    global bad
+    print("MERGE FAIL: codex hooks.json " + message)
+    bad = 1
+commands = [h.get("command", "") for groups in hooks.values() for g in groups for h in g.get("hooks", [])]
+for kept in ("echo user-start-codex", "echo user-mixed-codex", "echo user-stop-codex"):
+    if commands.count(kept) != 1:
+        fail(f"holds {commands.count(kept)} of the owner's hook {kept!r}")
+if merged.get("description") != "user-key":
+    fail("lost a key of the owner's")
+if any("/old/workbench" in command for command in commands):
+    fail("kept a copy of a managed hook from another folder")
+if sum(1 for command in commands if ours.search(command)) != 5:
+    fail("does not hold Workbench's five hooks once each")
+# Workbench's groups come first under each event, so the keys of their
+# approvals never move, and Workbench's are the only approvals the apply adds.
+managed = set()
+for event, label in (("SessionStart", "session_start"), ("SessionEnd", "session_end"),
+                     ("PreToolUse", "pre_tool_use"), ("PostToolUse", "post_tool_use")):
+    first = True
+    for g, group in enumerate(hooks.get(event, [])):
+        mine = [bool(ours.search(h.get("command", ""))) for h in group.get("hooks", [])]
+        if any(mine) and not (all(mine) and first):
+            fail(f"has a Workbench hook under {event} behind or beside another")
+        first = first and all(mine)
+        managed.update(f"{path}:{label}:{g}:{h}" for h, yes in enumerate(mine) if yes)
+trusted = {key for key in state if key.startswith(path + ":")}
+if trusted != managed | {path + ":stop:0:0"}:
+    print("MERGE FAIL: codex config trusts " + ", ".join(sorted(trusted ^ (managed | {path + ":stop:0:0"}))) +
+          " differently from Workbench's own hooks and the owner's one approval")
+    bad = 1
+sys.exit(bad)
+PY
 grep -qF 'echo user-start' "$dest/.claude/settings.json" || { echo 'MERGE FAIL: claude settings lost the user SessionStart hook'; fail=1; }
 grep -qF 'workbench agent costs ingest' "$dest/.claude/settings.json" || { echo 'MERGE FAIL: claude settings lost the managed hook'; fail=1; }
 [ "$(grep -cF 'workbench agent costs ingest' "$dest/.claude/settings.json")" = 2 ] || { echo 'MERGE FAIL: claude settings kept a stale copy of the managed hook'; fail=1; }
@@ -197,6 +256,7 @@ guard_pre=$(grep -cF 'workbench agent guard pre' "$dest/.claude/settings.json" |
 [ "$guard_pre" -gt 1 ] && { echo 'MERGE FAIL: claude settings kept a stale copy of the guard hook'; fail=1; }
 grep -qF '/old/workbench' "$dest/.claude/settings.json" && { echo 'MERGE FAIL: claude settings kept a copy of a managed hook from another folder'; fail=1; }
 cp "$tmp/codex-valid" "$dest/.codex/config.toml"
+cp "$tmp/codex-hooks-valid" "$dest/.codex/hooks.json"
 cp "$tmp/claude-valid" "$dest/.claude/settings.json"
 
 # Data-loss safeguard: the VS Code settings merge once rewrote the whole file
