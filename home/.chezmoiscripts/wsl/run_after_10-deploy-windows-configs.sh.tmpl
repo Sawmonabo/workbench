@@ -37,7 +37,7 @@ fi
 # ends the apply blocked once the rest has run.
 blocked() {
     if [ "${WORKBENCH_PROBE:-}" = 1 ]; then
-        for effect in windows-files wsl-preferences default-distro windows-path; do
+        for effect in windows-files wsl-preferences default-distro windows-path windows-agent-markers; do
             echo "$effect: can't run here, $1"
         done
         exit 0
@@ -46,6 +46,7 @@ blocked() {
     [ "$asked_preferences" != 1 ] || part_blocked wsl-preferences "$1"
     [ "$asked_default" != 1 ] || part_blocked default-distro "$1"
     [ "${WORKBENCH_EFFECT_WINDOWS_PATH:-0}" != 1 ] || part_blocked windows-path "$1"
+    [ "${WORKBENCH_EFFECT_WINDOWS_AGENT_MARKERS:-0}" != 1 ] || part_blocked windows-agent-markers "$1"
     exit 0
 }
 
@@ -53,7 +54,7 @@ blocked() {
 # line per effect this script carries, never a change and never "nothing to
 # change".
 unchecked() {
-    for effect in windows-files wsl-preferences default-distro windows-path; do
+    for effect in windows-files wsl-preferences default-distro windows-path windows-agent-markers; do
         echo "$effect: ? $1"
     done
     exit 0
@@ -70,9 +71,24 @@ WSL_SWAP={{ .wsl_swap | replace "'" "'\"'\"'" | printf "'%s'" }}
 # Command Processor AutoRun command a machine may set, whose output would land
 # in the answer. The installed
 # distributions, for the writer record, are asked in the same breath, and so are,
-# by the probe, the user PATH; a probe has 15 s and the calls do not depend on
-# each other. The default distribution is listed first by `wsl --list`, so it
-# is the first line of the quiet listing.
+# by the probe, the user PATH and the user WSLENV; a probe has 15 s and the
+# calls do not depend on each other. The default distribution is listed first
+# by `wsl --list`, so it is the first line of the quiet listing.
+# What the Windows user's WSLENV lacks of the coding agents' markers (the
+# agent-markers template; agentVariables in internal/operation/plan.go has the
+# same names), for the probe and the step: $entries is what it holds, each
+# with any /flag it carries, and $missing the names no entry has. A value set
+# for the user hides one set for the whole machine, so without the user's the
+# machine's is the start and none of its entries is lost. Names are compared
+# with their case, as WSL reads them.
+WSLENV_READ='
+    $want = @({{ range $i, $name := splitList " " (includeTemplate "agent-markers" . | trim) }}{{ if $i }}, {{ end }}"{{ $name }}"{{ end }})
+    $cur = [Environment]::GetEnvironmentVariable("WSLENV", "User")
+    if ([string]::IsNullOrEmpty($cur)) { $cur = [Environment]::GetEnvironmentVariable("WSLENV", "Machine") }
+    $entries = @("$cur" -split ":" | Where-Object { $_ })
+    $names = @($entries | ForEach-Object { ($_ -split "/")[0] })
+    $missing = @($want | Where-Object { $names -cnotcontains $_ })
+'
 win_start variables cmd.exe /d /c 'echo %USERNAME%^|%USERPROFILE%^|%APPDATA%^|%PROGRAMFILES%^|%PROCESSOR_ARCHITECTURE%^|%LOCALAPPDATA%^|%PROGRAMDATA%'
 win_start distros wsl.exe --list --quiet
 if [ "${WORKBENCH_PROBE:-}" = 1 ]; then
@@ -80,6 +96,9 @@ if [ "${WORKBENCH_PROBE:-}" = 1 ]; then
         $want = @("$env:USERPROFILE\bin", "$env:USERPROFILE\.local\bin")
         $have = @([Environment]::GetEnvironmentVariable("Path", "User") -split ";")
         $want | Where-Object { $have -notcontains $_ } | ForEach-Object { "%USERPROFILE%" + $_.Substring($env:USERPROFILE.Length) }
+    '
+    win_start user-wslenv powershell.exe -NoProfile -Command "$WSLENV_READ"'
+        $missing
     '
 fi
 win_wait
@@ -360,6 +379,17 @@ if [ "${WORKBENCH_PROBE:-}" = 1 ]; then
             echo "windows-path: add $missing_path to your Windows PATH"
         fi
     fi
+
+    if why=$(win_unanswered user-wslenv); then
+        echo "windows-agent-markers: ? $why"
+    else
+        missing_markers=$(grep -c . <<<"${WIN_OUT[user-wslenv]}" || true)
+        case $missing_markers in
+        0) echo "windows-agent-markers: = your Windows WSLENV already names the coding agents' markers" ;;
+        1) echo "windows-agent-markers: add 1 coding-agent marker name to your Windows WSLENV" ;;
+        *) echo "windows-agent-markers: add $missing_markers coding-agent marker names to your Windows WSLENV" ;;
+        esac
+    fi
     exit 0
 fi
 
@@ -582,6 +612,33 @@ if [ "${WIN_RC[windows-path]}" != 0 ]; then
     part_blocked windows-path "PowerShell could not update your Windows PATH: $(win_failed windows-path)"
 else
     [ -z "${WIN_OUT[windows-path]}" ] || printf '%s\n' "${WIN_OUT[windows-path]}"
+fi
+fi
+
+# ---------- Windows user WSLENV ----------
+# A coding agent marks the commands it runs with a variable (CLAUDECODE=1, or
+# one Codex sets), and Workbench refuses such a run --yes and a prompt. wsl.exe
+# hands a command only the variables WSLENV names, so one started on Windows
+# reaches a distribution unmarked, and its `workbench apply --yes` would go
+# ahead as a person's. Naming the markers in the Windows user's WSLENV hands
+# them on; the bash file does the same for an agent started inside WSL.
+# Existing entries stay, in their order. Like the PATH above, a program already
+# running, the agent included, keeps the WSLENV it started with.
+if [[ "${WORKBENCH_EFFECT_WINDOWS_AGENT_MARKERS:-}" == 1 ]]; then
+echo "==> Checking Windows user WSLENV..."
+win_call windows-agent-markers powershell.exe -NoProfile -Command "$WSLENV_READ"'
+    if ($missing.Count) {
+        [Environment]::SetEnvironmentVariable("WSLENV", (($entries + $missing) -join ":"), "User")
+        $missing | ForEach-Object { Write-Output "    Added $_" }
+        Write-Output "    NOTE: already-running programs, a coding agent included, keep the old WSLENV until restarted."
+    } else {
+        Write-Output "    Already correct."
+    }
+'
+if [ "${WIN_RC[windows-agent-markers]}" != 0 ]; then
+    part_blocked windows-agent-markers "PowerShell could not update your Windows WSLENV: $(win_failed windows-agent-markers)"
+else
+    [ -z "${WIN_OUT[windows-agent-markers]}" ] || printf '%s\n' "${WIN_OUT[windows-agent-markers]}"
 fi
 fi
 

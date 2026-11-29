@@ -84,6 +84,7 @@ var effectSources = map[string][]string{
 	"font-registry":           {"00-packages-windows"},
 	"default-distro":          {"10-deploy-windows-configs"},
 	"windows-path":            {"10-deploy-windows-configs"},
+	"windows-agent-markers":   {"10-deploy-windows-configs"},
 	// A take-over runs its step's script even with the step itself unticked.
 	takeOverPrefix + "terminal-adoption":   {"00-packages-windows"},
 	takeOverPrefix + "powershell-adoption": {"00-packages-windows"},
@@ -534,6 +535,21 @@ var optionalEffects = []operation.Effect{
 		Touches:     "your Windows user PATH",
 		RunsAs:      "you, on Windows",
 		Undo:        "Remove the two entries in Environment Variables",
+	},
+	{
+		Name:     "windows-agent-markers",
+		Optional: true,
+		Description: "Name the coding agents' markers in the Windows user WSLENV, keeping existing entries, " +
+			"so wsl.exe hands them on",
+		Privilege: "Windows user environment",
+		Recovery:  "external; WSLENV is not reverted",
+		Title:     "Recognize coding agents started on Windows",
+		Summary:   "Claude Code or Codex on Windows is treated as an agent here too",
+		What: "Adds the coding agents' marker names to your Windows user WSLENV, so a command an agent on " +
+			"Windows runs here through wsl.exe needs --approve-plan and is refused --yes.",
+		Touches: "your Windows user WSLENV",
+		RunsAs:  "you, on Windows",
+		Undo:    "Remove the names from WSLENV in Environment Variables",
 	},
 	{
 		Name:        "sysctl",

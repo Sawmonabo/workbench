@@ -124,7 +124,8 @@ Rules:
   `terminal-adoption` "Replace Windows Terminal settings",
   `powershell-adoption` "Replace PowerShell profile", `font-registry` "Install
   fonts for Windows apps", `default-distro` "Make <distro> your default",
-  `windows-path` "Add Windows bin folders to PATH", `sysctl` "Lower swapping",
+  `windows-path` "Add Windows bin folders to PATH", `windows-agent-markers`
+  "Recognize coding agents started on Windows", `sysctl` "Lower swapping",
   `work-tools` "Work tools"). Fixed effects (the AI safety settings,
   Bitwarden session caching on a work machine and checkpoint retention) are
   tagged `always`, effects new to this release since the last approved apply
@@ -319,7 +320,7 @@ checked and its script runs normally. The plan never blocks on a probe.
   `before-workbench` copy of the old one, and registers the fonts it uses.
 - The optional WSL effects (`windows-files`, `terminal-adoption`,
   `powershell-adoption`, `font-registry`, `default-distro`, `windows-path`,
-  `sysctl`) are unchecked by default and saved the same way, and all are listed
+  `windows-agent-markers`, `sysctl`) are unchecked by default and saved the same way, and all are listed
   under `Optional`. Checking one is remembered as `[effects] select = ["sysctl"]`.
   A selected `default-distro` with no `WSL_DISTRO_NAME` does not refuse the
   plan: its script reports the step blocked and the apply finishes the rest

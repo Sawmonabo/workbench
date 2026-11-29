@@ -338,7 +338,7 @@ Which steps that matters for:
 | Effect | Shared result | Needs one writer? |
 | --- | --- | --- |
 | `windows-files` | oh-my-posh, themes, fonts, `rg.exe` | No: same bytes from any distribution. |
-| `font-registry`, `windows-path` | Font registry, user PATH | No: same result from any distribution. |
+| `font-registry`, `windows-path`, `windows-agent-markers` | Font registry, user PATH, user `WSLENV` | No: same result from any distribution. |
 | `sysctl` | `/etc/sysctl.d/99-dev.conf` inside that distribution | No: per distribution, same value. |
 | `wsl-preferences` | `%USERPROFILE%\.wslconfig`, one VM for all distributions | Yes: its sizing comes from each distribution's own answers. |
 | `terminal-adoption` | Windows Terminal `settings.json`: the writer's own WSL profile, set as default unless a distribution writes `default-distro`, with the other profiles and color schemes in the file kept | Yes: each write replaces the file's managed settings. |

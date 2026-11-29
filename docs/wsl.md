@@ -21,8 +21,16 @@ no longer want them (and the scheduled task, if you created one). Existing Termi
 unchanged unless the matching step (`terminal-adoption`, `powershell-adoption`)
 is on. Those two and `font-registry` are optional steps of their own: off until
 you tick them, whether or not Windows setup is on, and each installs what it
-needs itself. `default-distro`, `windows-path` and `sysctl` are optional too, and
-your choice for each is remembered like any other. `default-distro` ("Open new
+needs itself. `default-distro`, `windows-path`, `windows-agent-markers` and
+`sysctl` are optional too, and
+your choice for each is remembered like any other. `windows-agent-markers`
+("Recognize coding agents started on Windows") adds the names of the variables
+Claude Code and Codex mark their commands with (`CLAUDECODE`, `CODEX_CI`,
+`CODEX_THREAD_ID`, `CODEX_SANDBOX`, `CODEX_SANDBOX_NETWORK_DISABLED`) to your
+Windows user `WSLENV`, after what it holds, so `wsl.exe` hands them on and a
+`workbench` an agent on Windows runs here refuses `--yes` and a prompt, as it
+does for an agent started inside WSL. Restart the agent afterwards: a program
+already running keeps the `WSLENV` it started with. `default-distro` ("Open new
 terminals in NAME") decides which distribution opens by default, for both:
 it makes this distribution the one plain `wsl` opens and, when Windows
 Terminal has more than one WSL profile, sets `defaultProfile` in Terminal's

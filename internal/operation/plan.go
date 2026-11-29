@@ -246,7 +246,10 @@ type Consent struct {
 // CODEX_SANDBOX_NETWORK_DISABLED. The update handoff carries them, so the
 // activated runtime still knows an agent runs it, and on WSL the bash file
 // names them in WSLENV (home/private_dot_bashrc.tmpl), so they also reach a
-// command the agent runs in another distribution through wsl.exe.
+// command the agent runs in another distribution through wsl.exe; the
+// windows-agent-markers step names them in the Windows user's WSLENV for an
+// agent started on Windows. Both read home/.chezmoitemplates/agent-markers,
+// which holds the same names.
 var agentVariables = []string{
 	"CLAUDECODE",
 	"CODEX_CI",

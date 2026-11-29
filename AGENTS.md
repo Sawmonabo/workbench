@@ -128,8 +128,11 @@ Distinguish implemented code, observed checks and unqualified release targets.
   `CODEX_SANDBOX_NETWORK_DISABLED` set by Codex), always needs
   `--approve-plan` and is refused `--yes` and `--choose`. On WSL the bash file
   names those markers in `WSLENV`, so they cross `wsl.exe` into another
-  distribution; an agent started on Windows, or from a shell that did not read
-  that file, is not marked there. A run nobody approved
+  distribution, and the optional `windows-agent-markers` step names them in
+  the Windows user's `WSLENV`, so they cross from an agent started on Windows
+  (one list, `home/.chezmoitemplates/agent-markers`). An agent started before
+  either was written, or from a shell that did not read that file, is not
+  marked there. A run nobody approved
   is refused (exit 3) before Workbench downloads or saves anything. The scripts
   apply runs never prompt: ticking the step is the approval (one-time helpers
   the owner runs later may prompt). The one thing the apply asks for itself is
