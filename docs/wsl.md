@@ -59,7 +59,8 @@ the default decides new tabs and a window with nothing to restore. The `.wslconf
 nothing during apply: the WSL networking row lists each setting it will change
 beforehand (for example `networkingMode is virtioproxy, will be mirrored`), keeps
 the other settings, and a recovery copy is written when it changes anything. The
-Terminal step rewrites `settings.json` only when it differs from the managed one,
+Terminal step rewrites `settings.json` only when its settings differ from the
+managed ones (a file Terminal wrote again in its own layout does not count),
 keeping a copy of the old file and the profiles and color schemes it does not
 manage (see [Windows Terminal](windows-terminal.md)), and registers the font it uses. Its color
 scheme, for every profile, is the `terminal_theme` answer, asked once on WSL:

@@ -10,8 +10,16 @@ exact values; do not maintain a duplicate settings document.
 
 Windows-host application remains subject to the [WSL qualification gate](wsl.md).
 An existing `settings.json` is left unchanged unless the `terminal-adoption`
-effect is selected; adoption replaces the file with the managed one, only when it
-differs, and keeps a copy beside it (`settings.json.before-workbench.*`). The
+effect is selected; adoption replaces the file with the managed one, only when its
+settings differ, and keeps a copy beside it (`settings.json.before-workbench.*`).
+The two are compared by their settings, not their bytes: Terminal writes the file
+again in its own layout after it reads a value under an older name
+(`persistedWindowLayout` becomes `persistedLayoutAndContent`) and whenever you
+change a setting in its window, and a file with the managed settings in another
+layout counts as the managed one, so an apply leaves it and its copies alone.
+Left out of the comparison are comments, spacing, the order of keys, the order
+of the `actions` and `keybindings` lists, and that older name; any other
+difference, the order of the profiles included, replaces the file. The
 profiles and color schemes in your file that the managed one does not have
 (other WSL distributions' profiles, ones you added) are kept, after the managed
 ones and in your file's order, because Terminal creates a profile it generates

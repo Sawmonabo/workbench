@@ -2,6 +2,7 @@ package machine
 
 import (
 	"bytes"
+	"encoding/json"
 	"maps"
 	"regexp"
 	"slices"
@@ -122,6 +123,62 @@ func TerminalLists(existing []byte) ([]byte, error) {
 		}
 	}
 	return append(lists, '}'), nil
+}
+
+// terminalRenamed is, by setting, the values Windows Terminal still reads
+// under an older name and writes back under the one it uses now.
+var terminalRenamed = map[string]map[string]string{
+	"firstWindowPreference": {"persistedWindowLayout": "persistedLayoutAndContent"},
+}
+
+// terminalUnordered is the lists Windows Terminal writes back in an order of
+// its own. An entry names its action by id, so the order says nothing.
+var terminalUnordered = []string{"actions", "keybindings"}
+
+// TerminalNormal is the settings of existing, a Windows Terminal
+// settings.json, as one line of standard JSON that two files with the same
+// settings share, whatever their layout. Terminal writes the file again, in
+// its own layout, after it reads a value under an older name and whenever a
+// setting is changed in its window, so the bytes Workbench wrote do not stay
+// and comparing bytes would replace the file on every apply. Left out is
+// only what such a rewrite changes: comments, a byte order mark, spacing and
+// line endings, the order of an object's keys, the order of the lists in
+// terminalUnordered, and a value's older name (terminalRenamed). Every other
+// difference shows, the order of the profiles and color schemes included. It
+// refuses what [SetTerminalDefault] refuses.
+func TerminalNormal(existing []byte) ([]byte, error) {
+	_, have, err := readTerminalSettings(existing)
+	if err != nil {
+		return nil, err
+	}
+	for name, renamed := range terminalRenamed {
+		if value, isString := have[name].(string); isString {
+			if current, was := renamed[value]; was {
+				have[name] = current
+			}
+		}
+	}
+	for _, name := range terminalUnordered {
+		list, isList := have[name].([]any)
+		if !isList {
+			continue
+		}
+		entries := make([]json.RawMessage, len(list))
+		for i, entry := range list {
+			if entries[i], err = json.Marshal(entry); err != nil {
+				return nil, refuseTerminal(
+					"its " + name + " could not be read (" + oneLine(err.Error()) + ")",
+				)
+			}
+		}
+		slices.SortFunc(entries, func(a, b json.RawMessage) int { return bytes.Compare(a, b) })
+		have[name] = entries
+	}
+	normal, err := json.Marshal(have)
+	if err != nil {
+		return nil, refuseTerminal("it could not be read (" + oneLine(err.Error()) + ")")
+	}
+	return normal, nil
 }
 
 // readTerminalSettings parses a Windows Terminal settings.json, which is

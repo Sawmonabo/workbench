@@ -463,6 +463,31 @@ PY
     fi
 }
 
+# Whether the rendered settings in the file $1 are the settings Windows
+# Terminal's settings.json already has, for the probe and the apply alike, so
+# the plan says "replace" exactly when the apply would write. The two are
+# compared by their settings, not their bytes (workbench terminal-default
+# --normal): Terminal writes the file again in its own layout after it reads a
+# value under an older name, which the managed settings hold for the Terminals
+# that know no other, and whenever a setting is changed in its window. By
+# bytes that file never matches again, and every apply would replace it and
+# leave another recovery copy. The file is read from the copy the render took.
+# Returns 0 when they are the same, 1 when they differ and 2, with compare_why
+# set, when one of them could not be read, which is never taken for "differ":
+# the caller then leaves the file as it is.
+terminal_settings_same() {
+    local want="$win_work/terminal-want.normal" have="$win_work/terminal-have.normal"
+    compare_why=""
+    if ! workbench terminal-default --normal <"$1" >"$want" 2>"$win_work/terminal-normal.err" ||
+        ! workbench terminal-default --normal <"$win_work/terminal-current.json" >"$have" 2>"$win_work/terminal-normal.err"; then
+        compare_why=$(head -n 1 "$win_work/terminal-normal.err")
+        compare_why=${compare_why#Windows Terminal settings.json was left unchanged: }
+        compare_why="Windows Terminal's settings couldn't be compared with the managed ones (${compare_why:-no reason given})"
+        return 2
+    fi
+    cmp -s "$want" "$have" || return 1
+}
+
 # Whether any JetBrainsMono font file is in the Windows user font folder.
 have_fonts() { compgen -G "$WIN_FONT_DIR/JetBrainsMono*.ttf" >/dev/null; }
 
@@ -532,14 +557,13 @@ if [ "${WORKBENCH_PROBE:-}" = 1 ]; then
         echo "terminal-adoption: ? $reg_why"
     else
         terminal_tmp=$(mktemp)
-        same=0 render_why=""
-        if [ -f "$WT_SETTINGS_DIR/settings.json" ] && terminal_settings_render "$terminal_tmp" >/dev/null 2>&1 &&
-            cmp -s "$terminal_tmp" "$WT_SETTINGS_DIR/settings.json"; then
-            same=1
+        same=0 render_why="" compare_why=""
+        if [ -f "$WT_SETTINGS_DIR/settings.json" ] && terminal_settings_render "$terminal_tmp" >/dev/null 2>&1; then
+            terminal_settings_same "$terminal_tmp" && same=1
         fi
         rm -f "$terminal_tmp"
-        if [ -n "$render_why" ]; then
-            echo "terminal-adoption: ? $render_why"
+        if [ -n "$render_why$compare_why" ]; then
+            echo "terminal-adoption: ? ${render_why:-$compare_why}"
         elif [ "$same" = 1 ] && [ -z "$needs" ]; then
             echo "terminal-adoption: = your Windows Terminal settings already match and its fonts are registered"
         elif [ "$same" = 1 ]; then
@@ -787,8 +811,16 @@ if [ "$manage_terminal" = 1 ] && [ -d "$WT_PACKAGE_DIR" ]; then
     if ! terminal_settings_render "$download_dir/terminal.json"; then
         part_blocked terminal-adoption "${render_why:-the managed settings could not be rendered}, so your Windows Terminal settings were not changed"
     else
-        if [ -f "$WT_SETTINGS_DIR/settings.json" ] && cmp -s "$download_dir/terminal.json" "$WT_SETTINGS_DIR/settings.json"; then
+        # 1 is "differs", which is also a file that is not there yet.
+        terminal_same=1
+        if [ -f "$WT_SETTINGS_DIR/settings.json" ]; then
+            terminal_same=0
+            terminal_settings_same "$download_dir/terminal.json" || terminal_same=$?
+        fi
+        if [ "$terminal_same" = 0 ]; then
             echo "==> Windows Terminal settings already up to date."
+        elif [ "$terminal_same" = 2 ]; then
+            part_blocked terminal-adoption "$compare_why, so your Windows Terminal settings were not changed"
         else
             if [ -f "$WT_SETTINGS_DIR/settings.json" ]; then
                 terminal_backup=$(mktemp "$WT_SETTINGS_DIR/settings.json.before-workbench.XXXXXX")
