@@ -1,0 +1,50 @@
+{{- /* The hooks of a tool's own file after Workbench's are merged in, as JSON:
+       .managed and .live are each a map of an event to its hook groups, the
+       ones Workbench installs and the ones the file holds. Every event of
+       .live stays. Under an event Workbench manages, its groups come first,
+       in its order, so their places never move (Codex keys a hook's approval
+       by its place), then the file's own groups in theirs. A hook in the
+       file that runs `workbench agent costs` or `workbench agent guard`, by
+       any path, is a copy of a managed hook, possibly from an older release
+       or another bin folder, and one that runs ~/.local/bin/claude-costs is
+       the script those replaced, which the same apply removes
+       (.chezmoiremove), so its hook could only fail: each is taken out, so a
+       changed managed hook replaces its old copy instead of running beside
+       it. Only those hooks go. A hook the owner or another tool put in the
+       same group stays, in a group of what is left; a group left with no
+       hook goes. An event whose value is not a list fails the apply, like a
+       file that is not JSON, instead of being replaced. */ -}}
+{{- $merged := deepCopy .live -}}
+{{- range $event, $groups := .managed -}}
+  {{- $kept := list -}}
+  {{- if hasKey $.live $event -}}
+    {{- if not (kindIs "slice" (get $.live $event)) -}}
+      {{- fail (printf "hooks: %s is not a list of hook groups" $event) -}}
+    {{- end -}}
+    {{- range $group := get $.live $event -}}
+      {{- $copies := false -}}
+      {{- $rest := list -}}
+      {{- if and (kindIs "map" $group) (kindIs "slice" (get $group "hooks")) -}}
+        {{- range $hook := get $group "hooks" -}}
+          {{- $copy := false -}}
+          {{- if kindIs "map" $hook -}}
+            {{- $command := get $hook "command" | toString -}}
+            {{- $copy = or (regexMatch "workbench'? agent (costs|guard)( |$)" $command) (contains ".local/bin/claude-costs" $command) -}}
+          {{- end -}}
+          {{- if $copy -}}
+            {{- $copies = true -}}
+          {{- else -}}
+            {{- $rest = append $rest $hook -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if not $copies -}}
+        {{- $kept = append $kept $group -}}
+      {{- else if $rest -}}
+        {{- $kept = append $kept (set (deepCopy $group) "hooks" $rest) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $_ := set $merged $event (concat $groups $kept | uniq) -}}
+{{- end -}}
+{{- toJson $merged -}}

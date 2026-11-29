@@ -173,8 +173,9 @@ printf '\n[hooks.state."%s:stop:0:0"]\ntrusted_hash = "sha256:%064d"\n\n[hooks.s
     "$codex_hooks" 0 0 >> "$dest/.codex/config.toml"
 # The second SessionStart group is another copy of the managed hook (different
 # timeout); it must be replaced, not kept beside the current one. The same
-# holds for a guard PreToolUse group from another folder next to a user's own.
-printf '%s\n' '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo user-start"}]},{"hooks":[{"type":"command","command":"~/.local/bin/workbench agent costs ingest","timeout":1}]}],"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"/old/workbench agent guard pre","timeout":9}]},{"matcher":"Edit","hooks":[{"type":"command","command":"echo user-edit-pretool"}]}]}}' > "$dest/.claude/settings.json"
+# holds for a guard PreToolUse hook from another folder, and the hook of the
+# user's in its group stays, like the user's own group next to it.
+printf '%s\n' '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo user-start"}]},{"hooks":[{"type":"command","command":"~/.local/bin/workbench agent costs ingest","timeout":1}]}],"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"/old/workbench agent guard pre","timeout":9},{"type":"command","command":"echo user-bash-pretool"}]},{"matcher":"Edit","hooks":[{"type":"command","command":"echo user-edit-pretool"}]}]}}' > "$dest/.claude/settings.json"
 for relative in .codex/config.toml .claude/settings.json; do
     "${chez[@]}" cat "$dest/$relative" > "$tmp/merge-1" || { echo "MERGE FAIL: $relative did not render"; fail=1; continue; }
     cp "$tmp/merge-1" "$dest/$relative"
@@ -190,6 +191,7 @@ grep -qF 'echo user-start' "$dest/.claude/settings.json" || { echo 'MERGE FAIL: 
 grep -qF 'workbench agent costs ingest' "$dest/.claude/settings.json" || { echo 'MERGE FAIL: claude settings lost the managed hook'; fail=1; }
 [ "$(grep -cF 'workbench agent costs ingest' "$dest/.claude/settings.json")" = 2 ] || { echo 'MERGE FAIL: claude settings kept a stale copy of the managed hook'; fail=1; }
 grep -qF 'echo user-edit-pretool' "$dest/.claude/settings.json" || { echo 'MERGE FAIL: claude settings lost the user PreToolUse hook'; fail=1; }
+grep -qF 'echo user-bash-pretool' "$dest/.claude/settings.json" || { echo 'MERGE FAIL: claude settings lost the user hook that shared a group with a copy of a managed one'; fail=1; }
 guard_pre=$(grep -cF 'workbench agent guard pre' "$dest/.claude/settings.json" || true)
 [ "$guard_pre" = 0 ] && { echo 'MERGE FAIL: claude settings lost the guard hook'; fail=1; }
 [ "$guard_pre" -gt 1 ] && { echo 'MERGE FAIL: claude settings kept a stale copy of the guard hook'; fail=1; }

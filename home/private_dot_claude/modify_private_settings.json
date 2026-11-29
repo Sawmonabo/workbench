@@ -3,7 +3,7 @@
        live values win over them, and enforced policy wins over both.
        Permission lists and the hook lists of the events enforced below keep
        entries the user added (a user SessionStart hook survives next to the
-       managed one). The merge only adds
+       managed one, in its group or its own). The merge only adds
        and overwrites, so an entry dropped from enforced stays in the live
        file. When the merge changes no value the file is left exactly as
        Claude Code wrote it, key order included. Invalid JSON fails the apply
@@ -29,14 +29,10 @@
 {{- end -}}
 {{- /* An enforced hook that runs `workbench ` names it without a folder;
        each runs the installed workbench (the workbench-command template).
-       A live group that runs `workbench agent costs`, by any path, is a copy
-       of an enforced hook, possibly from an older release or another bin
-       folder; drop it so a changed managed hook replaces its old copy instead
-       of running beside it. A group that runs `workbench agent guard` is
-       likewise a copy of the managed guard hook. A group that runs
-       ~/.local/bin/claude-costs, the script this replaced, goes too: the same
-       apply removes that script (.chezmoiremove), so its hook could only
-       fail. */ -}}
+       The enforced hooks are then merged into the live ones
+       (hooks-merge.json.tmpl): they come first under their events and
+       replace older copies of themselves, and every other hook stays, also
+       one in a group with such a copy. */ -}}
 {{- $workbench := includeTemplate "workbench-command" (dict "root" . "tilde" true) -}}
 {{- range $event, $groups := $enforced.hooks -}}
   {{- range $group := $groups -}}
@@ -46,25 +42,15 @@
       {{- end -}}
     {{- end -}}
   {{- end -}}
-  {{- $kept := list -}}
-  {{- range $group := dig "hooks" $event (list) $live -}}
-    {{- $ours := false -}}
-    {{- if kindIs "map" $group -}}
-      {{- range $hook := get $group "hooks" | default list -}}
-        {{- if kindIs "map" $hook -}}
-          {{- $command := get $hook "command" | toString -}}
-          {{- if or (regexMatch "workbench'? agent (costs|guard)( |$)" $command) (contains ".local/bin/claude-costs" $command) -}}
-            {{- $ours = true -}}
-          {{- end -}}
-        {{- end -}}
-      {{- end -}}
-    {{- end -}}
-    {{- if not $ours -}}
-      {{- $kept = append $kept $group -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $_ := set $enforced.hooks $event (concat $groups $kept | uniq) -}}
 {{- end -}}
+{{- $own := dict -}}
+{{- if hasKey $live "hooks" -}}
+  {{- $own = get $live "hooks" -}}
+  {{- if not (kindIs "map" $own) -}}
+    {{- fail "~/.claude/settings.json: hooks is not a JSON object" -}}
+  {{- end -}}
+{{- end -}}
+{{- $_ := set $enforced "hooks" (includeTemplate "hooks-merge.json.tmpl" (dict "managed" $enforced.hooks "live" $own) | fromJson) -}}
 {{- /* In pinned mode Claude Code's own background updates keep at least the
        version Workbench updated it to: minimumVersion, the floor Claude Code
        documents, is raised to the workbench_claude_floor answer, the pin or
