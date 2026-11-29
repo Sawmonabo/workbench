@@ -122,7 +122,10 @@ Distinguish implemented code, observed checks and unqualified release targets.
   `--yes`, and a coding agent, even in a pseudo-terminal (`CLAUDECODE=1`, or
   `CODEX_CI`, `CODEX_THREAD_ID`, `CODEX_SANDBOX`,
   `CODEX_SANDBOX_NETWORK_DISABLED` set by Codex), always needs
-  `--approve-plan` and is refused `--yes` and `--choose`. A run nobody approved
+  `--approve-plan` and is refused `--yes` and `--choose`. On WSL the bash file
+  names those markers in `WSLENV`, so they cross `wsl.exe` into another
+  distribution; an agent started on Windows, or from a shell that did not read
+  that file, is not marked there. A run nobody approved
   is refused (exit 3) before Workbench downloads or saves anything. The scripts
   apply runs never prompt: ticking the step is the approval (one-time helpers
   the owner runs later may prompt). The one thing the apply asks for itself is

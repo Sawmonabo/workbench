@@ -843,7 +843,12 @@ each with the same arguments and the flags that pick the plan, such as
 `--local-build` and `--destination`. `--approve-plan` is listed in `--help`. From a checkout, add
 `--local-build` to both `apply` calls. Keep it and `--destination` identical between
 them. `--yes` is for a person who trusts your saved choices, not for a caller that
-did not read the plan, and a coding agent is refused it. When Workbench's own tools
+did not read the plan, and a coding agent is refused it. On WSL a coding agent is
+also known in another distribution it reaches through `wsl.exe`: `~/.bashrc` names
+the agents' markers in `WSLENV`, which hands them on, so `workbench` there refuses
+`--yes` and a prompt the same way. That holds for an agent started from a shell
+that read `~/.bashrc` after the apply that wrote it, not for one started on
+Windows. When Workbench's own tools
 are missing, `apply --dry-run` exits 3 and says to run `workbench update`, or
 `workbench apply` at a terminal; from a checkout it says to run
 `workbench update --local-build`, which installs the tools it pins and which an

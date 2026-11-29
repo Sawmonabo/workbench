@@ -243,7 +243,9 @@ type Consent struct {
 // it runs: Claude Code sets CLAUDECODE=1, and Codex sets CODEX_CI,
 // CODEX_THREAD_ID and, in its sandbox, CODEX_SANDBOX and
 // CODEX_SANDBOX_NETWORK_DISABLED. The update handoff carries them, so the
-// activated runtime still knows an agent runs it.
+// activated runtime still knows an agent runs it, and on WSL the bash file
+// names them in WSLENV (home/private_dot_bashrc.tmpl), so they also reach a
+// command the agent runs in another distribution through wsl.exe.
 var agentVariables = []string{
 	"CLAUDECODE",
 	"CODEX_CI",

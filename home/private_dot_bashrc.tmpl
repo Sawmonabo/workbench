@@ -12,6 +12,23 @@ esac
 if [ -x "$HOME/.local/share/mbx/bin/cargo" ]; then
     export PATH="$HOME/.local/share/mbx/bin:$PATH"
 fi
+{{- if .is_wsl }}
+
+# WSL: a command a coding agent runs in another distribution goes through
+# wsl.exe, which hands on only the variables WSLENV names. The agents' markers
+# are named there, once each and after what it holds, so a Workbench an agent
+# starts in another distribution still knows an agent runs it (agentVariables
+# in internal/operation/plan.go has the same names). A variable that is not
+# set is not handed on, so a person's shell marks nothing.
+for __workbench_marker in CLAUDECODE CODEX_CI CODEX_THREAD_ID CODEX_SANDBOX CODEX_SANDBOX_NETWORK_DISABLED; do
+    case ":${WSLENV:-}:" in
+        *":$__workbench_marker:"* | *":$__workbench_marker/"*) ;;
+        *) WSLENV="${WSLENV:+${WSLENV%:}:}$__workbench_marker" ;;
+    esac
+done
+unset __workbench_marker
+export WSLENV
+{{- end }}
 
 # If not running interactively, don't do anything
 case $- in
