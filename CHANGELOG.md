@@ -3,6 +3,17 @@
 Every Workbench release, newest first, generated from its commit messages when
 the release is tagged.
 
+## [v0.1.33](https://github.com/Sawmonabo/workbench/releases/tag/v0.1.33) - 2026-11-29
+
+### Fixes
+
+- Open the guard folder where it is when it moved under a hook
+- Open the folder being written close-on-exec
+- Quote the group name in a refused revert's chgrp line
+- Say what the sysctl step does when vm.swappiness is already 10
+- Hand the coding-agent markers on through wsl.exe
+- Stamp every published executable as built from an unmodified checkout
+
 ## [v0.1.32](https://github.com/Sawmonabo/workbench/releases/tag/v0.1.32) - 2026-11-29
 
 ### Features
