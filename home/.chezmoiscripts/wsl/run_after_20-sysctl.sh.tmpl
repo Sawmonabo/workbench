@@ -14,7 +14,14 @@ if [ "${WORKBENCH_PROBE:-}" = 1 ]; then
     if [[ -f /etc/sysctl.d/99-dev.conf ]] && grep -qx 'vm.swappiness=10' /etc/sysctl.d/99-dev.conf; then
         echo "sysctl: = vm.swappiness is set to 10 and kept across restarts"
     else
-        echo "sysctl: vm.swappiness is $(cat /proc/sys/vm/swappiness 2>/dev/null || echo unknown), will be 10 (uses sudo)"
+        # Another file, or a value set by hand, can already give 10: the step
+        # then changes no value and only writes the file that keeps it.
+        current=$(cat /proc/sys/vm/swappiness 2>/dev/null || echo unknown)
+        if [ "$current" = 10 ]; then
+            echo "sysctl: vm.swappiness is already 10; /etc/sysctl.d/99-dev.conf will keep it at 10 across restarts (uses sudo)"
+        else
+            echo "sysctl: vm.swappiness is $current, will be 10 (uses sudo)"
+        fi
     fi
     exit 0
 fi
