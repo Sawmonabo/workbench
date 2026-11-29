@@ -3,6 +3,12 @@
 Every Workbench release, newest first, generated from its commit messages when
 the release is tagged.
 
+## [v0.1.35](https://github.com/Sawmonabo/workbench/releases/tag/v0.1.35) - 2026-11-29
+
+### Fixes
+
+- Stop replacing Windows Terminal settings that Terminal only reformatted
+
 ## [v0.1.34](https://github.com/Sawmonabo/workbench/releases/tag/v0.1.34) - 2026-11-29
 
 ### Features
