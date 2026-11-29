@@ -201,7 +201,9 @@ func Pre(stdin *os.File) {
 
 // hookFolders opens the guard folder for a hook's part: it first moves the
 // folder from its old path when no watcher holds it (see Move), and logs a
-// move that failed.
+// move that failed. When another entry moves the folder between this one
+// finding it at its old path and opening it there, it opens it where it is
+// then (see again), so the hook's call is still guarded.
 func hookFolders(part string) (folders, error) {
 	state, err := stateFolder()
 	if err != nil {
@@ -209,7 +211,7 @@ func hookFolders(part string) (folders, error) {
 	}
 	moved, moveErr := Move(state)
 	f, err := openFolders(state, part)
-	if err != nil {
+	if err != nil && !f.again() {
 		return f, err
 	}
 	if moved {
