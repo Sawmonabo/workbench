@@ -3,6 +3,736 @@
 Every Workbench release, newest first, generated from its commit messages when
 the release is tagged.
 
+## [v0.1.32](https://github.com/Sawmonabo/workbench/releases/tag/v0.1.32) - 2026-11-29
+
+### Features
+
+- Put what to type next on its own line under a summary
+- Tell whether an ACL entry applies to this user
+- Say each project plan step in one short clause
+- Say the project, setup and migration lines in one short clause
+- Say each effect's fields in one short clause
+- Say each recovery limit in one short clause
+- Give each migration check a headline and a body under it
+- Say project apply's inventory refusal changed nothing in two lines
+- Give migration 0005's conflict refusal its fix line
+- Give a ledger conflict and the slim refusal their fix and cause lines
+- Say the CLI's refusals as headline, cause and fix
+- Split the costs move's and the ledger's two-clause lines
+- Name the address in a headline and the cause under it
+- Say the release refusals as headline, cause and fix
+- Say the operation layer's refusals as headline, cause and fix
+- Say the project's refusals and warnings as headline, cause and fix
+- Say the machine's refusals and warnings as headline, cause and fix
+- Give what chezmoi wrote the ACL, attributes and hidden flag it replaced
+- Say errors, warnings and plan notes as headline, cause and fix
+- Say each check as a short headline with its cause and fix
+- Give errors, result lines and warnings a headline and a body
+- Keep a target's ACL, attributes and hidden flag
+- Name a file's flags and attributes as the system's tools do
+- Show the ledger's upgrade at a terminal while an open runs it
+- Store each name once and each time as a number
+- Delete the guard log's records older than the history's time kept
+- Show the history, find in it, and open long parts in a side panel
+- Show and set how long finished commands are kept
+- Keep finished commands, their processes and their memory graph
+- A history store for finished commands
+- Keep downloaded prices in the ledger and drop the overrides file
+- Move the costs and guard folders under agent/
+- Keep the costs files in agent/costs and move them under the import lock
+- Keep the guard's files in agent/guard and move them under the watcher's lock
+- Swap a folder with a file that closes its old path
+- Draw update as one live view at a terminal
+- Title the guard view Agent Guard
+- Group Dependabot updates and auto-merge its patch and minor pull requests
+- Write lefthook.yml and dependabot.yml with --hooks and --dependabot
+- Rename the saved choice for Record AI usage (0006)
+- Configure Cargo packages and workspaces with the rust-v1 policy
+- Mark a turned-off step's finding as skipped and wrap long findings
+- Put mbx's Cargo shim ahead of rustup's cargo
+- Offer an optional Rust build cache step that installs mbx
+- Configure Go modules with the go-v1 policy
+- Show what a step's check found in place of its summary
+- Let an explicit instruction override the worktree folder
+- Cut the worktree instruction to one sentence
+- Give Codex the scope, autonomy, reporting and time rules Claude Code has
+- Stop loading promptctl's aliases in the work role
+- Ignore a project's .tickets folder everywhere
+- Stop installing the prompt hook for the work role
+- Ignore Claude Code's plans folder everywhere
+- Tell Claude Code and Codex to keep worktrees in the project's .worktrees folder
+- Ignore agent scratch, worktree and local files everywhere
+- Name the usage step agent-costs-ingest
+- Check runtimes against their pins, the agent hooks and the guard watcher
+- Set push, fetch, rerere and conflict-style defaults and a global ignore
+- Install the Mac's developer tools on every Linux distribution
+- Group the agent commands under agent and rename init, project configure and migrate --apply
+- Show a detached program under its command in the memory view
+- Learn a call's shell when it starts
+- Follow a process's forks and execs
+- Show each agent, its helpers and where memory is
+- Track work that detached from an agent's command
+- Keep a record of every call and know agents from their start
+- Decide which orphaned processes an agent command forked
+- Add the record kept of each call
+- Stamp each command with its agent and shell
+- Show detached, agent and helper rows in the memory view
+- Add row kinds, the launching call and memory sums to the protocol
+- Report a process's user, original parent and environment
+
+### Fixes
+
+- End the plain prompt of a TERM=dumb terminal on ctrl+c and a stop signal
+- Put Workbench's own uv after the user's on a shell's path
+- Keep uv's completion from reading the project in the start folder
+- Keep the SQLite driver's C library on the version the driver names
+- Say a refused agent folder once
+- Pair a target that holds its earlier image as not written
+- Say a missing tool folder does not exist
+- Check a saved group only for an image the revert writes, after the edited check
+- Pair a moved-aside target with its approved image, and check a saved group where a revert writes it
+- Record the attributes of a target a revert finds as it should be
+- Give the move-aside refusals the command, and each stray line a cause
+- Point a migration in conflict at its warnings, and say the by-hand token steps in one line
+- Point a stopped run at doctor, which names what it left
+- Write move-aside, delete and own-name fixes as the commands that do them
+- Give GitHub's limit and token refusals causes and fix lines that run
+- Say that no watcher runs as a headline with its cause, in doctor and the view alike
+- Keep a plain result line that fits on one line, and give a checkout's missing answers answers import
+- Point a blocked project plan at its prerequisites, and replan a project that changed
+- Go on under a result line's text when it wraps in plain output
+- Give each migration a run did not finish its own result, with its headline, cause and fix
+- Move aside another user's entries in a folder others could write in, with one find
+- Write every fix line that names Workbench through one owner, so it runs what the person ran
+- Judge a folder as a container only for an own path that is there
+- Refuse another user's tool file by name in an update, not with a chmod error
+- Refuse a project that is or lies in the checkout, with the command that plans it
+- Close the lock uv leaves in Python's folder, so a new Python runs
+- Import TOML Kit only from files no other user can change
+- Give a private file that is not one, or has other names, a fix that keeps it
+- Name what is wrong with a folder that holds the source, not the overlap
+- Settle a link in place through the link itself, and name the folder a rewrite needs
+- Give each refusal of a stopped write a command to type
+- Write a link's metadata through the link itself, and settle a read-only file anew
+- Say a new file may lack its folder's label, and compare it
+- Read an unfinished apply whose destination is gone
+- Plan a set-group-ID bit only where the write keeps it
+- Read a folder's mode after giving it its group
+- Pass over a staged file in a folder the user cannot open
+- Print a named plan prerequisite once when the refusal says it too
+- Lead every workbench fix line with the command that runs it
+- Write every path in a project message from home
+- List doctor's lines to look at as a line under the summary
+- Give exec SHELL as the one next line after an apply
+- Say what Workbench found of an agent it leaves to you
+- Draw a refused guard folder in the guard view as doctor does
+- Print a plan prerequisite once when the refusal says it too
+- Give a refused prompt the commands to run, and end a No as apply does
+- List the releases before the line that says to install another
+- Give an unreadable folder of a tool 0700 before walking it
+- Leave the guard log of a folder others can write in as it is
+- Give README's install command as the fix of a missing release
+- Name the cause and the fix of every own-folder refusal
+- Run a tool only when no other user can change a file of its folder
+- Name a component's folder from home, with why it is left as a cause
+- Keep each version change on one line when text wraps
+- Name the command that brings back the previous Codex release
+- Name a network failure in words, with the host that failed
+- Give the commands that make a new plan when an approval no longer matches
+- Print a fix command whole so it copies and types as one
+- Say when GitHub takes requests again and how to raise its limit
+- Break lines only between words and keep each path whole
+- Give a recorded tool that is not there the command that installs it
+- Remove a prepared checkpoint at the limit, and give recovery refusals commands to type
+- Say which of read and search a folder's mode keeps from you
+- Close an own folder others can write in before listing it, and run only your programs from it
+- Let a revert go on over what only lacks metadata, and give every changed folder its lines
+- Refuse another destination's unfinished apply in the plan, before setup
+- Give the find that lists another user's files as its own fix line
+- Name the folder a target or the source overlaps, with its fix
+- Name what keeps a plan from reading a target, with its fix
+- Give each refusal of a target a headline, a cause and its fix
+- Name every file a group refusal of a stopped apply covers
+- Order a changed folder's fixes so each works when typed
+- Wrap a fix line only between the words a shell reads
+- Name the apply that finishes another destination's stopped apply
+- Name a fix that keeps a changed file and lets the revert go on
+- Plan an unfinished apply's settling, and settle a file in place
+- Keep the setgid bit Linux gives a folder made in a setgid folder
+- Remove what a stopped apply or revert staged beside its targets
+- Check Workbench's tool folders before a program in them is used
+- Check the guard and costs folders before reading in them
+- Give an own folder its owner cannot read or search 0700 in every command
+- Keep what revert leaves and who runs build code in the short fields
+- End answers ask and import with what to run next
+- Leave the install fix off the line of an active release
+- Say how to repair an active release that has no release.json
+- Point the workbench command back at the active release with ln
+- Draw the view's banners as headline, cause and fix, paths whole
+- Open a private tree from the root down and name the ACL entry
+- Let a write fix an own folder, never one others can write in
+- Make a lock's folder private as every own folder is
+- Refuse an approval that does not match before setup writes anything
+- Finish an interrupted apply's pass before settling it
+- Name the command an update cannot replace and the fix
+- Name the flags that pick the plan in the no-approval fix lines
+- Say what is off, not what the fix does, and say the silent watcher once
+- Write a labeled file chezmoi created anew even when its content matches
+- Name a target that is the entry point under another name, with moving it aside
+- End the refusals of unreadable flags and ACL checks with moving the file aside
+- End the refusals of an ACL or attributes Workbench cannot read with moving the file aside
+- Carry a Linux access ACL as the new mode leaves it
+- End the refusals of a link that cannot be read with moving it aside
+- Leave unchecked where a target link points, but into Workbench's own files
+- Admit an access ACL and user attributes on a Linux folder above a target
+- Refuse a deny ACL entry only when it binds this user
+- Head a result with its name and status, and keep every fix
+- End a stopped compaction as a stopped upgrade
+- Refuse at planning what the checkpoint would refuse
+- Hold the chezmoi state folder to the rule for Workbench's own folders
+- Set the checkpoint folders a write uses to 0700
+- Refuse a folder of Workbench's own files its owner cannot read
+- Set a folder of Workbench's own files to 0700 on a write
+- Give a pinned tool that holds its bytes the mode it is installed with
+- Name a pinned tool Workbench refuses to run, not a missing one
+- Keep a link's own mode, set on the link itself
+- Name chezmoi, not native, in the refusals of what it wrote
+- Say why a mode that favors the group is refused, without a promise
+- Say which group the written file would get, not what native's replacement does
+- Give a Workbench folder's own refusal before the chmod that sets its mode
+- Name a link's own mode, and say a deny ACL is what stops the write
+- End a write failure that stops part way with one plain sentence
+- Say a default ACL passes to new files, and how to end a hard link
+- Give a link's refusal the command that changes the link itself
+- Name the file and its one cause in each refusal of what it holds
+- Say why a file a migration would move cannot be read
+- Say why a new runtime refused its release
+- Say why Workbench can't read a work.env
+- Word GitHub's refusals only for a download from GitHub
+- Let one timer own a server that sends nothing for a minute
+- End an interrupted ledger upgrade as one line that says what stopped
+- Say that a cancel stopped the upgraded ledger's compaction
+- Tell a ledger upgrade's wait and stop apart from a failure
+- Read and write the ledger and the guard history with the caller's context
+- Carry a file's SELinux label through a replace instead of refusing every labeled target
+- Refuse Linux inode flags at planning that a replace loses or that stop it
+- Count a release name as supported only on its own system
+- Name the address, then the cause, in every download error
+- Name the private file a refused read was reading
+- Name release.json and what is wrong with it in each refusal
+- Answer a failed download that is not a release's neutrally
+- Report Codex's hooks as skipped while its config.toml cannot be parsed
+- End the costs ingest hooks in || true like the guard hooks
+- Trust the Codex hooks under the path Codex keys them by
+- Leave a zero smaller unit out of a duration
+- Stop the ledger's open when its command is cancelled
+- Look up Claude Code's rc channel under its own name, as its updater does
+- Report Claude Code's hooks as skipped while it skips their settings file
+- Tell Claude Code's default config folder as its config move does
+- Read Claude Code's settings files as Claude Code takes them, in one reader
+- Say that migration 0008 may upgrade the costs ledger while it runs
+- Word a failed download for any file it fetches
+- Refuse a ledger version the upgrade finds unknown instead of using it
+- Fetch the price pages through release.Get
+- Write a price list's age and its retry wait with display.Duration
+- Name the project of a transcript in a folder that starts with .. by that folder
+- Sync the new folder first after moving the ledger, as a price cache move does
+- Delete a partial ledger copy before its side files, and clear them before each copy
+- Check every waiting Codex row once after the upgrade
+- Print a handed-off update's failure reason as the view does
+- Show the update view's failure reason in the terminal's glyphs
+- Turn a plain spinner on the status line outside a UTF-8 locale
+- Name the history file first in each of its own errors
+- Read every guard record through one reader
+- Delete a database before the files beside it, as the guard does
+- Refuse a release source whose release.json cannot be read as untrusted
+- Check an archive member's name in one place
+- Accept every socket path macOS takes, through one private listener
+- Look up agent versions through release's HTTPS download
+- Check an application context as every private runtime folder is checked
+- Read each private record that may be missing through one reader
+- Read a bounded regular file through one no-follow open
+- Delete a damaged history copy's side files before the copy
+- Write every duration by one rule
+- Show guard log times on the 12-hour clock
+- Show paths from the canonical home folder
+- Name the folder by device and inode in the cannot-swap mark
+- Open the history anew in the view at the path its folder moved to
+- Log a lasting watcher problem again after a size cut of the log
+- Never open a database file that is there outside SQLite
+- Say who moves a guard folder a running watcher still holds
+- Start a damaged history again with the time kept set last
+- Keep reading the open history in the view when its folder moved
+- Read the history's header through the writer's own descriptor
+- Keep the record of a lasting watcher problem in the log past the time kept
+- Redo agent guard history's open and log cut where the folder moved meanwhile
+- Set a replaced history aside with its own side files only
+- Write a moved history's WAL rows into it before the writer lets it go
+- Shell-quote every path in a command Workbench tells a person to run
+- Delete killed writes' temporary files in every folder Workbench writes privately
+- Mark a folder an overlay refused to swap so no entry takes its lock again
+- Start the view's selection on the first running row
+- Give the chmod go-w command for a folder other users can write to, ready to paste
+- Make agent guard history --keep always delete at once, in steps the watcher writes between
+- Keep the oldest and newest damaged history copies so the history always starts again
+- Name 0008's price lists where the run deletes them after 0007's move
+- Sync the file a closed path holds and delete only a start identifier's
+- Name the guard and costs locks from the home folder when 0007 cannot take them
+- Take a folder's lock to move it only when the folder can move
+- Let migration 0007 wait out a lock an entry asks about for an instant
+- Tell a watcher from its lock in the view and in history --keep
+- Name each path once, from the home folder, in folder, socket and move errors
+- Count a finished command's real memory and encode each snapshot once
+- Keep two damaged history copies and never delete one younger than the time kept
+- Make an existing history private with its -wal and -shm files
+- Never cut a process that still runs from a command's processes
+- Tell whether the guard watcher runs from its lock
+- Check the guard folder as private at its old path and in every reader
+- Name the ledger and other files from the home folder in their errors
+- Try the import lock again when a status check holds it for an instant
+- Say why a file cannot be opened in the operating system's words
+- Sort the units folder by one rule at a handover and a fresh start
+- Hold an old folder's lock shared while 0007 clears it
+- Find the rows the view holds by the history's case rule
+- Keep the words of an error that wraps an os error
+- Start a watcher when a hook meets another entry's lock probe
+- Keep a unit record a fresh watcher takes on, and clear killed writes
+- Delete older finished commands at once when no watcher runs
+- Say a damaged history was set aside with or without a watcher
+- Show history sizes in KB, MB and GB of 1,024, as memory is shown
+- Let TIME give way so a narrow list keeps its command readable
+- Name the history file once, from the home folder
+- Find history rows with Unicode case folding
+- Check the history file once a minute before the trim
+- Keep a record of each detached unit for a fresh watcher
+- Put every noted command that finishes into the history
+- Take the kill record before the note and clear unread ones
+- Keep the lock when the guard folder cannot be opened yet
+- Try a held watcher lock again before giving up
+- Log nothing when the file system cannot swap the folder
+- Keep a damaged history for the time kept from when it was set aside
+- Take the import worker's lock without making a folder
+- Make the folder above a move's new path again when another move removed it
+- Redo a ledger upgrade whose folder moved while it read the price lists
+- Keep reading history.jsonl past an over-long line, and say when a read stops
+- Keep the moving ledger path out of the apply plan digest
+- Make a price list's folder in an old costs folder still in use
+- Move the price lists before the ledger, so its upgrade takes their prices
+- Make the new costs state folder only after the old path is closed
+- Let 0007 succeed where an overlay file system refuses the swap
+- Ask CanSwap before a folder move writes anything
+- Name the agent folder that stays, and why, when there is nothing to migrate
+- Count a swap an overlay file system refuses as one it cannot make
+- Tell a restart by the system's start identifier
+- Say that GitHub refuses a merge before a required check passed
+- Keep the setup plan out of update --non-interactive's text output
+- Delete a Dependabot update's branch after the auto-merge job merges it
+- Merge a Dependabot update where GitHub requires checks at once, and only the commit that was checked
+- Let the Dependabot auto-merge job read the pull request's checks
+- Keep the answers file as it is when setup only finds answers this machine does not use
+- Follow Cargo's exclude by manifest path and recognize an existing auto-merge workflow by what it does
+- Merge a Dependabot update only after its other checks pass
+- Say plainly that auto-merge without a required check merges at once
+- Read dependabot.yml when both Dependabot names exist
+- Name the Workbench record and what it needs when it cannot be read
+- Block a Cargo workspace whose member is a workspace root
+- End added manifest lines the way the file does
+- Leave a crate the Cargo workspace excludes untouched
+- Keep a manifest's meaning when merging into dotted keys
+- Let --reset forget the choices for a step left off the plan
+- Keep a step's summary on its row when --verbose prints the finding below it
+- Create ~/.local/bin before installing oh-my-posh
+- List System packages again when a Homebrew tool it installed is gone
+- Install the newest Node that is not a pre-release in latest mode
+- Run a step whose check finds work after its script ran
+- Run the packages step whenever its content changes
+- Replace a release binary that differs from its pin
+- Say ok for a passing check and reword the tool, platform and editor lines
+- Say agent costs and agent guard in the stop reason and the usage step
+- Name the agent and runtime lines after their commands
+- Log a process size that cannot be read as a warning
+- Say Gone for a refused follow whose process is exiting
+- Tell an exiting process from a refused follow
+- Never report a call whose shell was learned as unmatched
+- End a unit with its agent whatever its root can show
+- Tell apart by command line every stamp a tracked root is judged on
+- Read a root's stamp again when it runs another program
+- Tie a call stamp only to CLAUDE_PID from the environment itself
+- Keep the process list's records out of the collector and bound its retries
+- Take no detached work without lineage, and keep Linux's reads
+- Name the guard's own stop of a unit after a root that runs
+- Carry stamp-named agents across a handover
+- Remove the socket on the way out only while the lock is ours
+- Keep the glimpse to what the tick would record
+- Say whether a process was forked and has not exec'd
+- Keep a retitled program's opt-out and agent stamp
+- Never show an environment string as a command line
+- Sort the ancestry store's versions once every few ticks
+- Read a tracked process's stamp from its second tick
+- Carry the ancestry store across a handover
+- Close the smaller gaps the review found in detached units
+- Keep an exiting agent a boundary until it is reaped
+- Show why the guard will not stop a detached program itself
+- Read agent stamps inside tracked trees
+- Prove nothing by stamp alone for a call that started an agent
+- Let the guard choose only a settled detached root
+- Keep one ancestry store and drop what leaves with its tree
+- Check the guard's SessionStart hook command in render-check
+- Show an ended unit's reason in the logs' text view
+- Add ShownArgs, a command line that never shows the environment
+- Make a verdict that rests on evidence final
+- Keep an opted-out program out of its unit for good
+- Never show a sandbox launcher as a helper
+- Judge a detached root again once it starts its program
+- Read the agents folder wherever the guard decides what is protected
+- Count only commands in the view's dry-run and running lines
+- Clear a Monitor command's note when it ends
+- Tie a Codex stamp only to a Codex call
+- An empty environment is not a readable one
+
+### Documentation
+
+- Record the ledger, screen and shell checks on the updated SQLite driver
+- Record the ledger and screen checks on the driver's C library version
+- Put the stopped apply's steps in the order they ran
+- Record the checks of the revert and migrate fixes on this build
+- Quote the fix lines of this build, and record what was typed
+- Name the owner of Workbench fix lines, and the tool file another user owns
+- Name a linked destination's own cause, and record a source change applied in one round
+- Quote the blocked line of a step whose earlier steps did not finish as the script prints it
+- Record the settle, revert, own-folder and output observations of this build
+- Record what this build prints for install, consent, recovery and own folders
+- Quote what the merged build prints in usage and contracts
+- Say what a refused or declined prompt prints, and a repeated prerequisite
+- Word the fix-line helpers' comments in present terms
+- Word the moveAsideFix comment in the present
+- Record the own-folder parent, flag and ACL-read rules in ADR 0012
+- Say what Consent.Replan answers in present terms
+- Say when the checkpoint limit's refusal can come
+- Say the plan refuses another destination's unfinished apply
+- Record the refusals of an unreadable or overlapping folder
+- Quote the refusals of a target as headline, cause and fix
+- Describe the next apply finishing a stopped one and revert's typed fixes
+- State ADR 0006's decision as the next apply finishing a stopped one
+- Say what Workbench does not install or write, in the present
+- Say the project apply summary and --dependabot help in one clause
+- Say the --hooks and --dependabot help in one clause
+- Quote what update prints for a tool file that differs
+- Say the runtime folders are refused unreadable and how a parent's ACL is fixed
+- State the own-folder rule, its ACL check and a stale approval's no-write
+- Describe how an apply finishes an earlier one that stopped
+- Leave the tool mode paragraph's quote to the permissions pass
+- Quote the refusals as their headline, kept and fix lines
+- Say a replacement of its kind keeps what it carries, the 4 KiB attribute limit and the label probe
+- State what a replaced file keeps, which ACL entries stop a plan and which links are refused
+- Describe the headline, its lines and fix, in text and JSON
+- Name the writes that set a folder of Workbench's own files to 0700
+- State the folder mode rule for Workbench's own folders
+- Quote the refusals that name the file and its cause
+- Describe the upgrade's wait and what a cancel of it, the upgrade or the compaction leaves
+- Say at each guard history read that a Bubble Tea command has no context
+- Say the ledger move opens the ledger without upgrading it
+- Record the Linux flag, attribute and label rules and what containers showed
+- Name the private write that keeps out of the locks folder
+- Name internal/download as the owner of HTTPS downloads
+- Point at Process.Environment where process.go holds it
+- Name the env file reader by its package in the shell hook
+- Name the Go function the release digest matches by its file
+- Describe the .gitignore merge's negation check as it is
+- Name the Codex trust key spellings and the apply-fix rule
+- Name the file that holds openIngested
+- Name the costs view's file in the guard view design
+- Name byte sizes among the forms display owns
+- Say what the doctor command checks
+- Give each agent guard file and history helper its own comment
+- List the costs files of the status, coverage, evidence, hook, prices and calibration
+- Tell the Go evidenceRank apart from the SQL CASE of that name
+- Name the terminal, file flag and host release facts, and choose only words by System
+- Name the costs files where they are now
+- Give the costs package's files as they are
+- Record the upgrade line before the report view and on a failed upgrade
+- Point the price tables' reads and their schema at their files
+- Describe the progress line of the ledger's first upgrade and its check
+- Name the files that own the ledger's schema, upgrade and writes
+- Record the version 7 proofs and measured numbers
+- Describe ledger schema version 7 in the designs
+- Name every time boundary, the third ID shape and the correction proof
+- Decide and specify the slim ledger, schema version 7
+- Name the files of the guard view's list, find and details
+- Point the guard view design at the guard files where they are
+- Name the guard history's files
+- Say a malformed pin stops only the readers that decode it
+- Point at the native apply file for the step flags and runner
+- Name the function that chooses the runtime folders
+- Give the socket path limit the guard now takes
+- Record the history, ledger and memory checks on this build
+- Record the agent folders, prices, history and memory proof across the update from rc.9
+- Match the agent folders, prices and history plan's signatures to the code
+- Measure a trim step on commands of 4,000 characters under the step bounds
+- Drop the price overrides file from the price lists entry
+- Describe find by one case rule and every lock check as a shared lock
+- Say the history is made where a watcher that follows its folder works
+- Describe the history and its limits
+- Describe the downloaded prices in the ledger and the agent folders throughout
+- Tell a restart by the system's start identifier, not its time
+- Plan the agent folders, the price tables and the guard history
+- Keep the price lists through the first costs move and open the history after the folder's move
+- Use a folder where it is until its lock holder swaps it
+- Fill the price tables from the list files at the upgrade
+- Rewrite the folder move around the lock holder
+- Let only a folder's lock holder move it, and give prices their own design
+- Drop the price overrides file and keep downloaded prices in the ledger
+- Close the old paths after the move and start the watcher anew
+- Design the move of the costs and guard folders under agent/
+- Keep the time as a default that one command with a flag changes
+- Set the time kept as a machine answer and move a damaged history aside
+- Say what a repeated write, an unreadable file and a full memory limit do
+- Settle the history's writer, its limits and its shared open steps
+- Design the Agent Guard history, its details and its side panel
+- Record the update view from the published installer on macOS and Linux
+- Record why main requires CI and the changelog is pushed with a deploy key
+- Describe --hooks and --dependabot and what was observed
+- State the manifest rule for existing lint tables
+- Describe the rust-v1 policy and what was observed
+- Name the XDG and --reset limits of the Rust build cache step
+- Describe the Rust build cache step and its machine budget
+- Say what was observed without comparing against earlier builds
+- Describe the go-v1 policy and what was observed
+- Call clear-cache an alias
+- Describe the .tickets entry without naming a use
+- Say when the packages step compares release binaries with their pins
+- Match the agent guard and project rows to the help text
+- Reword the short help of agent costs, its ingest, agent guard and project inspect
+- Record the four decisions of the Go and Rust policy design
+- Record the doctor lines and the uv and cargo tool checks
+- Name answers import, answers ask and migrate in the design and contracts
+- Describe the version pin check, Linux packages and Git settings
+- Name the agent, answers and project apply commands everywhere
+- Give every command short help with examples, and each hidden one a line saying what runs it
+- Design Go and Rust project policy and the mbx step
+- Record the handover check of the tree layout
+- Order the sample screens as the view draws them
+- Say which exits end the watcher's wait and what the timed exits show
+- Give the memory and handover numbers of the final checks
+- Say what a typed command's note, a late unit end and an exiting agent leave
+- Record the detached work checks
+- Describe a unit's end, unmatched calls and the watcher's resident size as built
+- Say which Linux stamp reads go by name alone
+- List the stamp tests and say when a root's stamp is read again
+- Give the collector's measured numbers in Watch
+- Scope the retitled opt-out to macOS and correct the cost and test lists
+- State the watcher's cost as measured against the earlier release
+- Say which agents the guard knows, and bring usage, the ADR and the plan in line
+- Bring the detached work design in line with the review fixes
+- Say the guard never stops an agent it knows, and correct comments
+- Describe the fork wake-ups, the carried store and the costs as built
+- Correct the memory view's help
+- Scope the opt-out and the row's command line to the code
+- Add the held line, the live ID and the marked command line to the view design
+- Describe detached work, the opt-out and the held reasons for people
+- Record the detached work decision as it now stands
+- Rewrite the detached work design to the rules as built
+- Say Monitor commands are noted from Claude Code 2.1.314
+- Correct the memory view's help
+- Describe the opt-out and the ten seconds as built
+- Align the docs with detached work as built
+- Say what the session hook writes without an env file
+- Describe detached work and the new rows
+- Resolve the plan review for detached work
+- Record the facts measured for detached work
+- Plan the detached work implementation
+- The agent and helper rows keep the watcher's lifetime
+- One stamp names agent and shell, and must agree with the process
+- Settle the builder check's questions in the detached work design
+- Take the accepted gap fills into the detached work design
+- Design for recognizing detached work
+
+### Maintenance
+
+- Bump the minor-and-patch group with 2 updates (#9)
+- Merge main's dependency update into the restructure branch
+- Bump the minor-and-patch group with 4 updates (#8)
+- Write doctor's unfinished-apply line through ApplyFix
+- Make the project apply summary its own function
+- Paste each wrapped fix line with a hostile path into bash
+- Put the text wrapping helpers in wrap.go
+- Give the line of a refused tool candidate its own function
+- Read the user's GUID in one place and drop the one-sentence fix helper
+- Keep the shell words beside the fix parts that quote with them
+- Move the own-folder refusals beside the folder rule
+- Give checkpoint and revert messages a headline, cause and fix
+- Build the agent copy warnings in their own functions
+- Name what a refusal keeps with one maker, Kept
+- Format the carry and refusal code as golangci-lint fmt does
+- Refuse a file's flags through one plain helper
+- Join names in a sentence in one place
+- Split image.go into reading, groups, writes and the change summary
+- Word a file a check cannot read in one place
+- Write the runtime folders' variables in one place
+- Name the secret masking Redact at its declaration
+- Run the ledger conversion's row loops without the driver's cancel watch
+- Read the evidence ranks from their one order
+- Keep the limit form beside the other byte sizes
+- Own the HTTPS getter in its own package
+- Unexport operation and release names no other package uses
+- Name the secret placeholder once as Redacted
+- Refuse a log that is not a regular file with ErrNotRegular
+- Name the entry point, locks folder and all folders on Paths
+- Keep semantic versions in version.go
+- Keep plan diff masking and capping in redact.go
+- Split process.go by job
+- Drop the refusal of an unquoted key, which hujson never parses
+- Unexport the machine, migrate and jsonc names only their package uses
+- Read which of a tool's configs exist in one place
+- Split hooks.go and editor.go by job
+- Put the plan's bin folder on PATH inside scriptEnvironment
+- Split doctor and the script environments from dependencies.go
+- Name each version rule for what it compares
+- Gather the version rules in versions.go
+- Name the env file format for its package, one path rule
+- Move the role env file format into machine/envfile
+- Read JSON settings through jsonc for the settings diff
+- Decode an object once, with plain errors each caller words
+- Say what the apply fixes in a tool's hooks by one rule
+- Move doctor out of the apply command's file
+- Give memory and download sizes one rule each in display
+- Split agent guard logs and history out of agentguard.go
+- Export the history's names where they are declared
+- Move what is said of the history into historymessages.go
+- Unexport the names only the package uses
+- Take the first value set with cmp.Or
+- Order the evidence levels in one list
+- Make Accounts and TranscriptRoots part of Source
+- Drop the section rules that the files now name
+- Put each type beside the job it serves
+- Give the status and a tool's coverage their own files
+- Split the rate card, the price lists and the calibration into their files
+- Read the host's release through platform, and keep the support rule shared
+- Check the private state file system in one shared function
+- Check image metadata in one shared file, through platform's file flags and ACL facts
+- Move the image ACL checks into a shared image_metadata.go
+- State the password reader's contract, and keep its admin safeguard on every system
+- Move the terminal reads and the password reader into a terminal subject
+- Declare each name once, beside the contract it keeps
+- Move each declaration into its subject's files
+- Move the agent tools' config folders, moves and hook checks to toolconfig
+- Hold every Go file to 900 lines
+- Read an ingest time through costs.ParseTime
+- Wrap the price list fill's comment at the line length
+- Move the costs ledger's upgrade line to its own file
+- Test a transcript path against a tool's root through operation.Within
+- Walk the price pages' Markdown tables once for both parsers
+- Move the price pages' shared money and note patterns to pricepage.go
+- One list of packed response keys for json_each
+- One parse of a text time the ledger keeps, one time of a response's milliseconds
+- Read a meta note and test for the meta table in one place each
+- Open a price list file beside the ledger through operation.OpenRegularFile
+- One name for a tool's rates note, its cached text and a stored price list time
+- Read transcripts and Claude's history through one line reader
+- List both tools' transcripts with one walk
+- Hash with operation.SHA256Hex and encode the hook identity with jsonc.Marshal
+- Point the file error doc links at operation.FileError
+- Copy a price cache across file systems with operation.CreatePrivateFile
+- Remove the old costs folders through operation.RemoveIfEmpty
+- Name the old state folder's import log and lock through Paths
+- Run the ledger's transactions through sqlitefile.Transact
+- Name the ledger's side files and check address through sqlitefile
+- Move transcript finding and reading to transcripts.go
+- Split claude.go and codex.go by responsibility
+- Split move.go by responsibility
+- Split ledger.go by responsibility
+- Write numbers with thousands separators in one place
+- Open the guard history again after a folder move in one place
+- Keep the pinned tools Workbench runs in tools.go
+- Print a rate row through costs.Rate
+- Name the polite stop's wait from guard.KillAfter
+- Read the guard history through the guard's handle
+- Measure the plan list's label in cells
+- Name the setup tools from machine
+- Lay out a label and its wrapped value with labelledLines
+- Build both revert commands through recoveryCommand
+- Read a settings filter's input in one place
+- Start the full-screen views through runFullScreen
+- Pad to a display width with padCell alone
+- Draw the costs view's key line with hintLine
+- Name the brand once and build the pills in one place
+- Gather the styles cli output shares in style.go
+- Split the guard view by responsibility
+- Split agentcosts.go by what each part shows
+- Split release.go into the release, update and setup files
+- Name the guard log through guard.LogFile
+- Follow the history for its readers
+- Export KillAfter and LogFile
+- Read a shell word's parts by one quote rule
+- Merge a graph's neighbors in one place
+- Name a process by procKey alone
+- Keep each constant and file note with its split file
+- Split history.go by responsibility
+- Split watch.go by responsibility
+- Keep the group checks CheckPreservable asks inside operation
+- Give machine.toml's read bound one owner beside its path
+- Refuse a CI change through one owner
+- Name nvm's folder in one place
+- Give machine work.env's path and first contents
+- Check a three-part version in one place
+- Name versions.toml's path once for every reader
+- Read the saved answers for setup through machine's reader
+- Read machine.toml through one owner with its bound
+- Make each throwaway native context in one place
+- Check a native edit's groups beside the group correction
+- Split plan.go by responsibility
+- Replace the process through Exec alone
+- Open the controlling terminal in one place
+- Read a terminal's size in one place
+- List a process's live children in one place
+- Test for a folder through one owner
+- Write JSON without HTML escaping in one place
+- Ask operation.CanMoveFolder whether an agent folder can be swapped
+- Give the release name and digest checks one owner each
+- Keep a folder that holds something in one place
+- Parse a semantic version in one place
+- Check a path inside a folder with links resolved in one place
+- Move the HTTPS download into download.go
+- Name machine.toml's path in one place
+- Check a file's owner with two predicates
+- Name a private write's temporary file in one place
+- Give the connection string and transactions one owner
+- Name the files SQLite keeps beside a database in one place
+- Name the history file in its errors as every file error does
+- Name a file in an error from the operation layer
+- Write clock times and dates in one place
+- Write counts with their nouns in one place
+- Name paths from the home folder in one package
+- Split state, checkpoint and context files by responsibility
+- Keep a file Workbench did not write in place of the price overrides case
+- Ask whether a lock is held through one IsLockHeld
+- Take the graph's bars from the guard and name sqlitefile's checks
+- Say each history warning from one function
+- Allow the made-up bearer token the history privacy safeguard writes
+- Open the ledger through a shared private SQLite open
+- Take the import lock and close the old path through the operation helpers
+- Add one all-checks job and push the release changelog with a deploy key
+- Bump the minor-and-patch group with 8 updates (#6)
+- Group Dependabot's minor and patch updates and merge them once CI passes
+- Read the selected source's pins through one helper
+- Lint this repository with golangci-lint 2.15.0, the version machines install
+- Lay out the source by command name
+- Pin current Node, Go, Rust and Python lines with uv 0.13.7
+- Open weekly Dependabot updates for Go modules
+- Check runtime version pins weekly against endoflife.date
+- Compact every model's context at 400,000 tokens
+- Judge the hidden root again on Linux in the stamps-below row
+- Keep the targets check only in the exited-root row
+- Let the watcher drop the SQLite driver's netdb tables
+- Run the watcher's collector at 50 GC percent
+- Build each tick's snapshot and parent index in the last tick's
+- Keep the process list's buffers between reads
+- Pin that a stamp-named agent is protected right after a handover
+- Pin the watcher's rules against a wrong detached stop
+- Keep the stamp cache beside the stamp it reads
+- Stop shadowing the choice's candidate in findUnits
+- Keep the answers test in a real folder
+
 ## [v0.1.31](https://github.com/Sawmonabo/workbench/releases/tag/v0.1.31) - 2026-11-02
 
 ### Features
