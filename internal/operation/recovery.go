@@ -288,7 +288,7 @@ func folderFixes(c Context, path string, current, expected Image) []Part {
 		}
 	}
 	if *current.Group != *expected.Group {
-		fixes = append(fixes, FixText(chgrp+groupName(*expected.Group)+" "+shown))
+		fixes = append(fixes, FixText(chgrp+shellWord(groupName(*expected.Group))+" "+shown))
 		modeChanges = true
 	}
 	if modeChanges {
