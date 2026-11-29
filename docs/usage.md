@@ -819,7 +819,14 @@ does; without a terminal it never asks, so it needs a valid sudo ticket and is
 otherwise blocked. Revert does not undo it: delete `/etc/pam.d/sudo_local`, or comment out
 its `pam_tid.so` line again. A system update keeps the file.
 
-Unattended runs. Agents and scripts read the plan first, then apply exactly that plan:
+Unattended runs. A run is attended only when a person is at a terminal: it has a
+controlling terminal, and its input, output or error stream is a terminal too.
+A run with all three piped or redirected is unattended even where it has a
+controlling terminal, which `wsl.exe` gives, hidden, to every command it runs.
+It is refused (`Nothing approved this plan`, exit 3) instead of asking on a
+terminal nobody sees, or applying your saved choices with nobody there, unless
+it has `--approve-plan` or `--yes`. `workbench apply | tee log` still asks at
+your terminal. Agents and scripts read the plan first, then apply exactly that plan:
 
 ```sh
 workbench apply --dry-run --json      # read .plan_digest

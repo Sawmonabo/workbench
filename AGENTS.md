@@ -117,8 +117,12 @@ Distinguish implemented code, observed checks and unqualified release targets.
   Workbench-owned file (not a merged one) was edited outside it. A machine that
   has never decided asks once. `--choose` always asks, `--reset` forgets the
   choices, `--yes` never asks (refused with `--choose`, `--reset` or
-  `--approve-plan`). Applying without asking needs a controlling terminal and
-  no coding agent: a caller without a terminal needs `--approve-plan` or
+  `--approve-plan`). Applying without asking needs a person at a terminal and
+  no coding agent. A person is at a terminal when the run has a controlling
+  terminal and one of its standard streams is a terminal too
+  (`operation.AtTerminal`): `wsl.exe` gives a hidden controlling terminal even
+  to a command whose three streams a script pipes, and nobody is there. A
+  caller without a terminal needs `--approve-plan` or
   `--yes`, and a coding agent, even in a pseudo-terminal (`CLAUDECODE=1`, or
   `CODEX_CI`, `CODEX_THREAD_ID`, `CODEX_SANDBOX`,
   `CODEX_SANDBOX_NETWORK_DISABLED` set by Codex), always needs

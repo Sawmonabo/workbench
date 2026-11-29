@@ -256,7 +256,10 @@ checked and its script runs normally. The plan never blocks on a probe.
   - a `decided` list is saved, every non-fixed effect with something to do is
     in it (or in `skip` or `select`), and no owned file was edited outside
     Workbench since Workbench last wrote it: the plan prints and the saved
-    selection applies without a prompt, but only at a controlling terminal;
+    selection applies without a prompt, but only for a person at a terminal
+    (a controlling terminal, and a standard stream of the run on a terminal
+    too, so a run with all three piped under `wsl.exe`'s hidden terminal does
+    not count);
     without one apply refuses unless `--approve-plan` or `--yes` is given (a
     coding agent is refused `--yes` and needs `--approve-plan`); the refusal
     comes before setup, so nothing is downloaded or saved;

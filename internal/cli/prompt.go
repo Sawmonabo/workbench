@@ -70,26 +70,28 @@ func agentRefused(fix ...operation.Part) error {
 }
 
 // openTerminal opens the controlling terminal for a prompt. A run without one,
-// or by an agent, never approves or chooses anything, and is refused with fix,
-// the run's new plan commands (see [replan]).
+// one with no standard stream on a terminal (see [operation.AtTerminal]), or
+// one by an agent, never approves or chooses anything, and is refused with
+// fix, the run's new plan commands (see [replan]).
 func openTerminal(fix ...operation.Part) (*os.File, error) {
 	if operation.AgentSession() {
 		return nil, agentRefused(fix...)
 	}
-	terminal, err := operation.OpenTerminal()
-	if err != nil {
-		return nil, operation.Fail(
-			operation.ExitBlocked,
-			"consent",
-			"No terminal is available",
-			fix...,
-		)
+	if operation.AtTerminal() {
+		if terminal, err := operation.OpenTerminal(); err == nil {
+			return terminal, nil
+		}
 	}
-	return terminal, nil
+	return nil, operation.Fail(
+		operation.ExitBlocked,
+		"consent",
+		"No terminal is available",
+		fix...,
+	)
 }
 
-// hasTerminal reports whether a person's controlling terminal can be opened, as
-// [openTerminal] would, without keeping it.
+// hasTerminal reports whether a person is at a terminal this run can ask on, as
+// [openTerminal] would open it, without keeping it.
 func hasTerminal() bool {
 	terminal, err := openTerminal()
 	if err != nil {

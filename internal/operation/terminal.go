@@ -3,6 +3,7 @@ package operation
 import (
 	"os"
 	"os/signal"
+	"slices"
 	"syscall"
 
 	"github.com/Sawmonabo/workbench/internal/platform"
@@ -35,6 +36,19 @@ func StandardTerminal() *os.File {
 // write to a person at it, whatever stdin and stdout are. It fails when the
 // process has none.
 func OpenTerminal() (*os.File, error) { return os.OpenFile("/dev/tty", os.O_RDWR, 0) }
+
+// AtTerminal reports whether one of the standard streams is a terminal: the
+// sign that a person started this run where they can see it. A controlling
+// terminal alone is not that sign. wsl.exe gives every command it runs one,
+// hidden, also a command whose three streams a script or another program
+// pipes, so nobody is there to read a prompt on it or to have meant what a
+// run at it applies unasked.
+func AtTerminal() bool {
+	return slices.ContainsFunc(
+		[]*os.File{os.Stdin, os.Stdout, os.Stderr},
+		func(standard *os.File) bool { return platform.IsTerminal(standard.Fd()) },
+	)
+}
 
 // lendTerminal makes the child's process group the terminal's foreground, so
 // sudo and installers can prompt, and returns the function that takes it back.
