@@ -3,6 +3,18 @@
 Every Workbench release, newest first, generated from its commit messages when
 the release is tagged.
 
+## [v0.1.34](https://github.com/Sawmonabo/workbench/releases/tag/v0.1.34) - 2026-11-29
+
+### Features
+
+- Recognize a coding agent started on Windows
+
+### Fixes
+
+- Refuse a run with every stream piped instead of asking where nobody is
+- Keep other tools' hooks in hooks.json
+- Keep a hook of your own that shares a group with a managed one
+
 ## [v0.1.33](https://github.com/Sawmonabo/workbench/releases/tag/v0.1.33) - 2026-11-29
 
 ### Fixes
