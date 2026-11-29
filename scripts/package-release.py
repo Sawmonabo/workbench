@@ -90,6 +90,11 @@ with tempfile.TemporaryDirectory(prefix="workbench-package-") as temporary:
     if args.published:
         ldflags += " -X github.com/Sawmonabo/workbench/internal/cli.buildPublished=true"
     subprocess.run(["go", "build", "-trimpath", "-ldflags", ldflags, "-o", str(executable), "./cmd/workbench"], cwd=root, env=environment, check=True)
+    # Go stamps an executable as modified when the checkout holds anything Git
+    # reports, an untracked output folder included. A published one is built
+    # from exactly the tag's tree and says so.
+    if args.published and "vcs.modified=false" not in subprocess.check_output(["go", "version", "-m", str(executable)], cwd=root, text=True):
+        raise SystemExit("Refusing to publish a build of a modified checkout: commit, ignore or remove what git status lists")
     payload["bin/workbench"] = executable.read_bytes()
 metadata = {
     "schema_version": 1, "state_version": 1, "release": args.version,
