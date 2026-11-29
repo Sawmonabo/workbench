@@ -101,15 +101,29 @@ func hasTerminal() bool {
 
 // ask runs one huh field on the terminal and reports whether it was answered;
 // esc or ctrl+c leaves it unanswered. A signal that ends ctx ends the prompt
-// with ctx's error.
+// with ctx's error. On a terminal that cannot redraw (TERM=dumb) huh asks in
+// plain lines, with a read that ctx does not end, so ask stops waiting for it
+// when ctx ends. The drawn prompt ends with ctx by itself and is waited for,
+// as it puts the terminal back as it was.
 func ask(ctx context.Context, terminal *os.File, field huh.Field) (bool, error) {
 	keys := huh.NewDefaultKeyMap()
 	keys.Quit = key.NewBinding(key.WithKeys("esc", "ctrl+c"), key.WithHelp("esc", "cancel"))
-	err := huh.NewForm(huh.NewGroup(field)).
+	plain := os.Getenv("TERM") == "dumb"
+	form := huh.NewForm(huh.NewGroup(field)).
 		WithKeyMap(keys).
 		WithInput(terminal).
 		WithOutput(terminal).
-		RunWithContext(ctx)
+		WithAccessible(plain)
+	done := make(chan error, 1)
+	go func() { done <- form.RunWithContext(ctx) }()
+	var err error
+	select {
+	case err = <-done:
+	case <-ctx.Done():
+		if !plain {
+			err = <-done
+		}
+	}
 	if ctx.Err() != nil {
 		return false, ctx.Err()
 	}
