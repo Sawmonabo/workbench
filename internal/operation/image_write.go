@@ -127,7 +127,12 @@ func writeDirectoryImage(fd int, name, path string, current, desired Image) erro
 			return err
 		}
 	}
-	directoryFD, err := unix.Openat(fd, name, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
+	directoryFD, err := unix.Openat(
+		fd,
+		name,
+		unix.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC,
+		0,
+	)
 	if err != nil {
 		return err
 	}
