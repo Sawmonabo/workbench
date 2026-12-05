@@ -139,6 +139,15 @@ def dividers(segs: list[Segment]) -> int:
     return sum(a.bg_hex == b.bg_hex for a, b in zip(segs, segs[1:]))
 
 
+def token_count(tokens: int) -> str:
+    """Short token count: 850, 264k, 1.02M."""
+    if tokens < 1_000:
+        return str(tokens)
+    if tokens < 999_500:
+        return f"{round(tokens / 1_000)}k"
+    return f"{tokens / 1_000_000:.2f}M"
+
+
 def joined(segs: list[Segment], divider_fg: str) -> str:
     """Concatenate segments, dividing neighbours that share a fill."""
     out = ""
@@ -159,7 +168,9 @@ def main() -> None:
     cwd = workspace.get("current_dir") or data.get("cwd") or ""
     project = workspace.get("project_dir") or cwd
     worktree = workspace.get("git_worktree") or ""
-    used = data.get("context_window", {}).get("used_percentage")
+    context = data.get("context_window") or {}
+    used = context.get("used_percentage")
+    ctx_tokens = context.get("total_input_tokens")
     rl = data.get("rate_limits", {})
     five_h = rl.get("five_hour", {})
     seven_d = rl.get("seven_day", {})
@@ -199,8 +210,11 @@ def main() -> None:
     # Right edge group: cost on the accent, ctx on the usage gradient.
     if cost is not None:
         right.append(Segment(a_bg, a_fg, f"${cost:.2f}", bold=True))
+    # ctx shows the tokens in context; the fill is the share of the
+    # auto-compact window, so full red means compaction is about to run.
     if used is not None:
-        right.append(Segment(usage_color(used, ok, warn, danger), a_fg, f"ctx {round(used)}%", bold=True))
+        ctx = f"{round(used)}%" if ctx_tokens is None else token_count(ctx_tokens)
+        right.append(Segment(usage_color(used, ok, warn, danger), a_fg, f"ctx {ctx}", bold=True))
 
     cols = int(os.environ.get("COLUMNS") or 0)
     if not cols:
