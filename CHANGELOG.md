@@ -3,6 +3,16 @@
 Every Workbench release, newest first, generated from its commit messages when
 the release is tagged.
 
+## [v0.1.36](https://github.com/Sawmonabo/workbench/releases/tag/v0.1.36) - 2026-12-05
+
+### Fixes
+
+- Show the tokens in context on the status line
+
+### Maintenance
+
+- Bump the minor-and-patch group with 2 updates (#10)
+
 ## [v0.1.35](https://github.com/Sawmonabo/workbench/releases/tag/v0.1.35) - 2026-11-29
 
 ### Fixes
