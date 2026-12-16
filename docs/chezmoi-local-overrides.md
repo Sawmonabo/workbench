@@ -67,7 +67,9 @@ and does not authorize application.
 - Codex's managed body and application-owned state use the existing native
   modify target; malformed TOML fails rather than replacing unrelated state.
   Tables the managed body writes only for another role are removed.
-  The body sets no model or reasoning effort, so Codex keeps each machine's.
+  Codex keeps each machine's model and reasoning effort, including subagent
+  defaults. Workbench removes its deprecated `features.multi_agent = true`
+  setting so Codex can select the subagent version. An explicit opt-out stays.
   Keys you add to a table the managed body declares are kept, such as
   `allowed_domains` under `[tools.web_search]` (a table, so it can hold them),
   and so are your own `[[hooks.*]]` rules. When the merge cannot place a value of

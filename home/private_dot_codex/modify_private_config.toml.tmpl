@@ -10,8 +10,8 @@ apply must not delete them. Keys Codex adds to a table the managed body
 declares go under that header; tables the managed body lacks go in the
 preserved block at the end, and top-level keys before the first header. The
 only tables removed are those INACTIVE_TABLES names that the managed body does
-not write, and the only keys removed are the env keys RETIRED_KEYS names. When
-the merge changes no value, the existing file is emitted byte for byte.
+not write. The merge also removes the env keys in RETIRED_KEYS and Workbench's
+old multi-agent default. When no value changes, it keeps the original bytes.
 """
 
 import copy
@@ -293,6 +293,10 @@ def main():
         return 1
     managed = tomllib.loads(MANAGED)
     document = copy.deepcopy(existing)
+    # Let Codex select the subagent version. Preserve an explicit opt-out.
+    features = table_at(document, ("features",))
+    if features.get("multi_agent") is True:
+        del features["multi_agent"]
     for parent, name in INACTIVE_TABLES:
         table = document.get(parent)
         if isinstance(table, dict) and name not in managed.get(parent, {}):
