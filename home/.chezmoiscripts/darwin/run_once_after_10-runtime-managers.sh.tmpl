@@ -41,6 +41,9 @@ echo "==> Runtime managers ({{ .versions_mode }} mode)..."
 status=0
 
 # --- nvm ---
+{{- if eq .versions_mode "latest" }}
+{{ template "nvm-latest.sh" }}
+{{- end }}
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 if [ ! -r "$NVM_DIR/nvm.sh" ]; then
     # Download the installer, then run it. `bash -c "curl ... | bash"` pipes an
@@ -51,10 +54,12 @@ if [ ! -r "$NVM_DIR/nvm.sh" ]; then
 {{- if eq .versions_mode "pinned" }}
     nvm_url="https://raw.githubusercontent.com/nvm-sh/nvm/{{ .versions.nvm }}/install.sh"
 {{- else }}
-    latest_nvm=$(curl -fsSL https://api.github.com/repos/nvm-sh/nvm/releases/latest | grep -om1 '"tag_name": *"[^"]*"' | cut -d'"' -f4 || true)
-    nvm_url="https://raw.githubusercontent.com/nvm-sh/nvm/${latest_nvm}/install.sh"
+    nvm_url=
+    if latest_nvm=$(nvm_latest); then
+        nvm_url="https://raw.githubusercontent.com/nvm-sh/nvm/${latest_nvm}/install.sh"
+    fi
 {{- end }}
-    if ! curl -fsSL "$nvm_url" -o "$nvm_installer" || [ ! -s "$nvm_installer" ]; then
+    if [ -z "$nvm_url" ] || ! curl -fsSL "$nvm_url" -o "$nvm_installer" || [ ! -s "$nvm_installer" ]; then
         part_failed runtime-managers "nvm's installer could not be downloaded, so nvm was not installed" || status=1
     elif ! PROFILE=/dev/null bash "$nvm_installer"; then
         part_failed runtime-managers "nvm's installer failed (the output above says why)" || status=1

@@ -68,6 +68,9 @@ trap 'rm -rf "$download_dir"' EXIT
 echo "==> Runtime managers ({{ .versions_mode }} mode)..."
 
 # --- nvm ---
+{{- if eq .versions_mode "latest" }}
+{{ template "nvm-latest.sh" }}
+{{- end }}
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 install_nvm() {
     # Download the installer, then run it. `bash -c "curl ... | bash"` pipes an
@@ -78,8 +81,7 @@ install_nvm() {
     curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/{{ .versions.nvm }}/install.sh" -o "$nvm_installer" ||
         { why="its installer could not be downloaded"; return 1; }
 {{- else }}
-    latest_nvm=$(curl -fsSL https://api.github.com/repos/nvm-sh/nvm/releases/latest | grep -om1 '"tag_name": *"[^"]*"' | cut -d'"' -f4) || true
-    [ -n "$latest_nvm" ] || { why="its latest release could not be looked up on GitHub"; return 1; }
+    latest_nvm=$(nvm_latest) || { why="its latest release could not be looked up on GitHub"; return 1; }
     curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/${latest_nvm}/install.sh" -o "$nvm_installer" ||
         { why="its installer could not be downloaded"; return 1; }
 {{- end }}

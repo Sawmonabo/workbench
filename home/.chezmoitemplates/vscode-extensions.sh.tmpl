@@ -95,7 +95,7 @@ install_extensions() {
     local -a failed=()
     shift
     for extension in "$@"; do
-        if printf '%s\n' "$installed" | grep -qxF "$(printf '%s' "$extension" | tr '[:upper:]' '[:lower:]')"; then
+        if grep -iqxF -- "$extension" <<< "$installed"; then
             continue
         fi
         tried=1
@@ -127,7 +127,7 @@ else
     listed=0
     for index in "${!servers[@]}"; do
         code_cli=(env -u VSCODE_IPC_HOOK_CLI -u VSCODE_PORTABLE -u VSCODE_AGENT_FOLDER -u VSCODE_SERVER_CUSTOM_GLIBC_LINKER -u VSCODE_SERVER_CUSTOM_GLIBC_PATH -u VSCODE_SERVER_PATCHELF_PATH timeout -k 10 600 "${servers[$index]}" --extensions-dir "$HOME/.vscode-server/extensions")
-        if installed=$("${code_cli[@]}" --list-extensions | tr '[:upper:]' '[:lower:]'); then
+        if installed=$("${code_cli[@]}" --list-extensions); then
             listed=1
             break
         fi
@@ -160,7 +160,7 @@ else
     code_user_data="$HOME/.config/Code"
 {{ end -}}
     code_cli=(env -u VSCODE_IPC_HOOK_CLI -u VSCODE_PORTABLE -u VSCODE_AGENT_FOLDER "$code_desktop" --user-data-dir "$code_user_data" --extensions-dir "$HOME/.vscode/extensions")
-    if ! installed=$("${code_cli[@]}" --list-extensions | tr '[:upper:]' '[:lower:]'); then
+    if ! installed=$("${code_cli[@]}" --list-extensions); then
         blocked_extensions "VS Code did not list its installed extensions (the output above says why), so no extension was installed and the next apply tries again"
     else
         tried=0
